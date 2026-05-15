@@ -6,11 +6,13 @@
 #include<string>
 #include"Patient.h"
 #include"perscription.h"
+#include"SecurityLog.h"
 
 using namespace sf;
 using namespace std;
 
 class Hospital;
+class SecurityLog;
 
 class SFML_Linkage
 {
@@ -77,6 +79,7 @@ public:
     // patient menus
     int ShowPatientMenu(Patient* p);
     bool ShowBookAppointment(Patient* p,Storage<Doctor*>& doctors,Appointment*& app);
+    void ShowAvailableSlotsofDay(Storage<TimeSlot*>*,float& y);
     void ShowCancelAppointment(Patient* p,Storage<Appointment*>& appointments);
     void ShowMyAppointments(Patient* p,Storage<Appointment*>& appointments);
     void ShowMyBills(class Patient* p,Storage<Bill*>& bills);
@@ -107,7 +110,7 @@ public:
     void ShowAllDoctor(Storage<Doctor*>& doctors);
     void ShowAllAppointments(Storage<Appointment*>& appointments);
     void ShowUnpaidBills(Storage<Bill*>& bills);
-    void ShowSecurityLog();
+    void ShowSecurityLog(Storage<SecurityLog*>& );
     void ShowDailyReport(class Admin* a);
 };
 

@@ -37,7 +37,7 @@ public:
     bool RemoveDoctor(const Doctor*);
     bool DischargePatient(const Patient*);
     bool AddPatient(Storage<Patient*>& patients,const MyString& fname,const MyString& lname,const int& age,const MyString& gender,const MyString& contact,const MyString& pass,const float& balance);
-    friend ostream& operator<<(ostream& out,const Admin*&);
+    friend ostream& operator<<(ostream& out,const Admin&);
     int GetTotalAppointmentsToday() const;
     int GetUnpaidBillsCount() const;
     ~Admin();

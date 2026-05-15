@@ -15,7 +15,7 @@ private:
 public:
     Storage();
     template <typename T>
-    friend ostream& operator<<(ostream&,const Storage<T>&);
+    friend ostream& operator<<(ostream&,const Storage<T*>&);
     const Type& operator[](const int&) const;
     Type& operator[](const int&);
     Type*& GetAllData();
@@ -30,6 +30,6 @@ public:
     void ShiftData(int Start);
 };
 
-#include"Template.cpp"
+#include"Template.tpp"
 
 #endif

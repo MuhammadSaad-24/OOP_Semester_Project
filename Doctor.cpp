@@ -6,14 +6,7 @@
 using namespace std;
 
 Doctor::Doctor(const int& id,const MyString& fname,const MyString& lname,const int& age,const MyString& gender, const MyString& contact,const MyString& pass, const MyString& specialization,const float& fee):Person(id,fname,lname,age,gender,contact,pass)   
-{
-    for (int i = 0; i < 8; i++)
-    {
-        AvalibleSlots[i] = new TimeSlot(i + 9,00);
-        AvalibleSlots.IncrimentSize();
-        Storage<TimeSlot>::IncreaseCount();
-    }
-    
+{   
     Specialization = specialization;
     fees = fee;
 }
@@ -50,61 +43,17 @@ void Doctor::Display() const
 }
 bool Doctor::AddAppointment(Appointment* app)
 {   
-
     appointments[appointments.GetSize()] = app;
     appointments.IncrimentSize();
-    RemoveSlots(app->GetTime());
-    return 1;
-    
-}
-bool Doctor::RemoveSlots(TimeSlot& time)
-{
-    for (int i = 0; i < AvalibleSlots.GetSize(); i++)
-    {
-        if (time == *AvalibleSlots[i])
-        {
-            delete AvalibleSlots[i];
-            AvalibleSlots[i] = nullptr;
-
-            for (int j = i; j < AvalibleSlots.GetSize() - 1; j++)
-            {
-                AvalibleSlots[j] = AvalibleSlots[j + 1];
-            }
-
-            AvalibleSlots.DecrementSize();
-            AvalibleSlots[AvalibleSlots.GetSize()] = nullptr;
-            return 1;
-        }
-        
-    }
-    return 0;
-}
-
-bool Doctor::CheckAvalibleSlot(const TimeSlot& requiredSlot,const Day& requireddate)
-{
-    for (int i = 0; i < appointments.GetSize(); i++)
-    {
-        if(appointments[i]->GetTime() == requiredSlot && appointments[i]->GetDate() == requireddate)
-        {
-            return 1;
-        }
-    }
-    
-    return 0;
-
+    return 1; 
 }
 
 ostream& operator<<(ostream& out,const Doctor& doctor)
 {
-    out << doctor.ID << ',' << doctor.GetFirstName() << ',' << doctor.GetLastName() << ',' << doctor.Age << ',' << doctor.Gender << ',' << doctor.PhoneNo << ',' << doctor.Password << ',' << doctor.Specialization << ',' << doctor.fees << endl;
+    out << doctor.ID << ',' << doctor.GetFirstName() << ' ' << doctor.GetLastName() << ',' << doctor.Age << ',' << doctor.Gender << ',' << doctor.PhoneNo << ',' << doctor.Password << ',' << doctor.Specialization << ',' << doctor.fees << endl;
 
     return out;
 }
-
-// MyString Doctor::UpdateDoctorRecord() const
-// {
-//     return to_string(ID) + ',' + GetFirstName() + ' ' + GetLastName() + ',' + to_string(Age) + ',' + Gender + ',' + PhoneNo + ',' + Specialization + ','  + Password + to_string(fees);
-// }
 
 bool Doctor::CheckPendingAppointments()
 {
@@ -136,33 +85,72 @@ bool Doctor::operator==(const Doctor& other) const
 
 Doctor::~Doctor()
 {
-    for (int i = 0; i < AvalibleSlots.GetSize(); i++)
-    {
-        delete AvalibleSlots[i];
-    }
+
 }
 
-void Doctor::RemoveAppointment(Appointment* app)
+void Doctor::RemoveAppointmentofPatient(const Patient* patient)
 {
     for (int i = 0; i < appointments.GetSize(); i++)
     {
-        if (app == appointments[i])
+        if (patient == appointments[i]->GetPatient())
         {
             appointments.ShiftData(i);
+            i--;
         }
         
     }
     
 }
 
-void Doctor::RemovePerscription(Perscription* pers)
+void Doctor::RemovePerscriptionofPatient(const Patient* patient)
 {
     for (int i = 0; i < prescriptions.GetSize(); i++)
     {
-        if(pers == prescriptions[i])
+        if(patient == prescriptions[i]->GetPatient())
         {
             prescriptions.ShiftData(i);
+            i--;
         }
     }
     
+}
+
+bool Doctor::IsSlotBooked(const TimeSlot& slot, const Day& day) const
+{
+    for (int i = 0; i < appointments.GetSize(); i++)
+    {
+        Appointment* app = appointments[i];
+
+        // check same doctor, same day, same time
+        if (app->GetDoctor() == this && app->GetDate() == day && app->GetTime() == slot)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+Storage<TimeSlot*>* Doctor::GetAvailableSlotsofDay(const Day& date)
+{
+    Storage<TimeSlot*>* AvailableSlots = new Storage<TimeSlot*>;
+    
+    for (int i = 0; i < 8; i++)
+    {
+        (*AvailableSlots)[i] = new TimeSlot(i + 9,00);
+        AvailableSlots->IncrimentSize();
+        Storage<TimeSlot>::IncreaseCount();
+    }
+
+    for (int i = 0; i < 8; i++)
+    {
+        if(IsSlotBooked(*(*AvailableSlots)[i],date))
+        {
+            delete (*AvailableSlots)[i];
+            AvailableSlots->ShiftData(i);
+            i--;
+        }
+    }
+    
+    return AvailableSlots;
 }

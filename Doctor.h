@@ -19,7 +19,6 @@ class Doctor : public Person
 {
 private:
     //const int DoctorID;
-    Storage<TimeSlot*> AvalibleSlots;
     Storage<Appointment*> appointments;
     Storage<Perscription*> prescriptions;
     MyString Specialization;
@@ -36,14 +35,14 @@ public:
     void Display() const override;
     void DisplayAll() const;
     bool AddAppointment(Appointment*);
-    bool CheckAvalibleSlot(const TimeSlot&,const Day&);
     bool CheckPendingAppointments();
-    void RemoveAppointment(Appointment*);
-    void RemovePerscription(Perscription*);
-    bool RemoveSlots(TimeSlot&);
+    void RemoveAppointmentofPatient(const Patient*);
+    void RemovePerscriptionofPatient(const Patient*);
     friend ostream& operator<<(ostream&,const Doctor&);
     bool WritePerscription(Perscription*);
     MyString UpdateDoctorRecord() const;
+    bool IsSlotBooked(const TimeSlot& slot,const Day& day) const;
+    Storage<TimeSlot*>* GetAvailableSlotsofDay(const Day&);
     bool login(const MyString& password) override;
     bool operator==(const Doctor& other) const;
     ~Doctor();

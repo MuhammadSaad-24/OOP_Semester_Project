@@ -30,8 +30,8 @@ public:
     MyString GetAppointmentStatus() const;
     void SetAppointmentStatus(const MyString&);
     void CancelAppointment();
-    Day& GetDate();
-    TimeSlot& GetTime();
+    Day GetDate();
+    TimeSlot GetTime();
     friend ostream& operator<<(ostream&,const Appointment&); 
     int GetID() const;
     void DisplayAppointment() const;

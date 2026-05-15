@@ -1,5 +1,5 @@
 #include<iostream>
-#include<Name.h>
+#include"Name.h"
 using namespace std;
 
 Name::Name(const MyString& f,const MyString& l)//constructor for setting name

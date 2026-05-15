@@ -18,11 +18,11 @@ void Appointment::SetAppointmentStatus(const MyString& Newstatus)
     AppointmentStatus = Newstatus;
 }
 
-Day& Appointment::GetDate()
+Day Appointment::GetDate()
 {
     return date;
 }
-TimeSlot& Appointment::GetTime()
+TimeSlot Appointment::GetTime()
 {
     return time;
 }

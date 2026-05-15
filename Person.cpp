@@ -1,7 +1,7 @@
 #include<iostream>
-#include<Person.h>
-#include<Name.h>
-#include<Address.h>
+#include"Person.h"
+#include"Name.h"
+#include"Address.h"
 
 using namespace std;
 

@@ -90,7 +90,7 @@ bool Validator::ValidateDate(const int& dat,const int& mon,const int& year)
 
 bool Validator::ValidateTime(const int& hour,const int& min)
 {
-    if (hour < 0 || hour > 23 || min < 0 || min > 59)
+    if (hour < 9 || hour > 16 || min != 0)
         return 0;
     else
         return 1;

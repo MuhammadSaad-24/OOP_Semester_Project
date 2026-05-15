@@ -19,8 +19,9 @@
 #include<fstream>
 
 using namespace std;
-class SecurityLog;
 
+class SecurityLog;
+class Hospital;
 class Filehandler
 {
 private:
@@ -36,7 +37,7 @@ public:
     void SavePatientRecord(Storage<Patient*>&);
     void LoadPatientRecord(Storage<Patient*>&);    
     void SaveAdminRecord(Admin*&);
-    void LoadAdminRecord(Admin*);
+    void LoadAdminRecord(Admin*&);
     void SavePerscriptions(Storage<Perscription*>&);
     void LoadPerscriptions(Hospital*);
     void SaveAppointments(Storage<Appointment*>&);

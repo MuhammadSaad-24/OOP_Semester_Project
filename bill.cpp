@@ -15,7 +15,7 @@ int Bill::GetID() const
     return BillID;
 }
 
-Day& Bill::GetDate()
+Day Bill::GetDate()
 {
     return Date;
 }

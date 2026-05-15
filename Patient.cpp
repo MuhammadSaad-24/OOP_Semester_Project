@@ -20,6 +20,7 @@ bool Patient::Bookappointment(Appointment* app)
 float& Patient::operator-=(const float& fees)
 {
     balance -= fees;
+    cout << balance << endl;
     return balance;
 }
 bool Patient::CancelAppointment(const int& Aid)
@@ -45,7 +46,7 @@ bool Patient::DisplayPendingAppointments() const
 
     for (int i = 0; i < appointment.GetSize(); i++)
     {
-        if (appointment[i]->GetAppointmentStatus() == "Pending")
+        if (Validator::ValidateToLowerString("pending",appointment[i]->GetAppointmentStatus().GetString()))
         {
             appointment[i]->DisplayAppointment();
             flag = 1;
@@ -73,7 +74,7 @@ bool Patient::CheckUnpaidBills() const
 
 ostream& operator<<(ostream& out,const Patient& patient)
 {
-    out << patient.ID << ',' << patient.GetName() << ',' << patient.Age << ',' << patient.Gender << ',' << patient.PhoneNo << ',' << patient.Password << patient.balance << endl;
+    out << patient.ID << ',' << patient.GetName() << ',' << patient.Age << ',' << patient.Gender << ',' << patient.PhoneNo << ',' << patient.Password << ',' << patient.balance << endl;
     
     return out;
 }
@@ -87,6 +88,7 @@ void Patient::AddBill(Bill*& bill)
 float& Patient::operator+=(const float& amount)
 {
     balance += amount;
+    cout << balance << endl;
     return balance; 
 }
 

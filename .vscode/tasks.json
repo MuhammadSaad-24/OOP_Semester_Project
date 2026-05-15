@@ -29,7 +29,6 @@
                 "${workspaceFolder}/Person.cpp",
                 "${workspaceFolder}/SecurityLog.cpp",
                 "${workspaceFolder}/SlotUnavailableException.cpp",
-                //"${workspaceFolder}/Template.cpp",
                 "${workspaceFolder}/Time.cpp",
                 "${workspaceFolder}/Validator.cpp",
                 "-o",
@@ -39,7 +38,10 @@
                 "-lsfml-window",
                 "-lsfml-system"
             ],
-            "group": { "kind": "build", "isDefault": true },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
             "problemMatcher": ["$gcc"]
         }
     ]

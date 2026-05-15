@@ -1,8 +1,10 @@
 #include<iostream>
+#include"Template.h"
+
 using namespace std;
 
-template <typename Type>
-class Storage;
+// template <typename Type>
+// class Storage;
 
 template <typename Type>
 int Storage<Type>::count = 1;
@@ -14,13 +16,13 @@ Storage<Type>::Storage()
 }
 
 template <typename Type>
-ostream& operator<<(ostream& out,const Storage<Type>& s)
+ostream& operator<<(ostream& out,const Storage<Type*>& s)
 {
     out << s.count << endl;
 
     for (int i = 0; i < s.size; i++)
     {
-        out << s.data[i] << endl; 
+        out << *s.data[i] << endl; 
     }
 
     return out;
@@ -116,6 +118,6 @@ void Storage<Type>::ShiftData(int start)
         (*this)[j] = (*this)[j + 1];
     }
 
-    (*this)[GetSize()] = nullptr;
+    (*this)[GetSize() - 1] = nullptr;
     DecrementSize();
 }

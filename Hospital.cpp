@@ -111,6 +111,7 @@ void Hospital::SaveAllFiles()
     files.SaveDoctorsRecord(Doctors);
     files.SaveAdminRecord(admin);
     files.SavePerscriptions(Perscriptions);
+    files.SaveAppointments(Appointments);
     files.SaveBills(Bills);
     files.SaveSecurityLog(SecurityBreach);
 }
@@ -119,12 +120,14 @@ void Hospital::Login()
     int choice = 0;
     do
     {
+        choice = 0;
         choice = Gui->ShowLoginScreen();
         int count = 0;
     switch (choice)
     {
         case 1:
         {
+            count = 0;
             int id,pindex = 0;
             string password;
             MyString pass;
@@ -180,7 +183,8 @@ void Hospital::Login()
         }
         case 2:
         {
-            int id;
+            count = 0;
+            int id = 0;
             string password;
             MyString pass;
             int dindex;
@@ -192,28 +196,31 @@ void Hospital::Login()
                     continue;    
                 }      
                 pass = password;
-                dindex = Doctors.GetIndex(id);
-                if (dindex == -1)            {
-                    Gui->ShowError("Doctor not found.");
-                    count++;
-                    continue;
-                }
-                else if (!Doctors[dindex]->login(pass))
+                try
                 {
-                    Gui->ShowError("Incorrect password.");
-                    count++;
-                    continue;
+                    if(!Validator::ValidateIDinData(id,Doctors))
+                        throw Invalidinput("Invalid ID");
+                    
+                    dindex = Doctors.GetIndex(id);
+
+                    if(!Doctors[dindex]->login(pass))
+                        throw Invalidinput("Incorrect Password");
+                }       
+                catch(Hospitalexception& a)
+                {
+                    Gui->ShowError(a.what());
+                    count++;   
                 }
 
                 int sindex = SecurityBreach.GetIndex(id);
                 if (sindex != -1 && SecurityBreach[sindex]->GetUserType() == "Doctor")
                 {
-                    if (!(Day::GetTodayDate() == SecurityBreach[sindex]->GetDate() + 3))
+                    if (!(Day::GetTodayDate() > SecurityBreach[sindex]->GetDate() + 3))
                     {   
                         Gui->ShowError("Account Locked due to multiple failed login attempts. Contact admin.");
                         break;
                     }
-                
+                    
                 }
                 else
                     break;
@@ -233,6 +240,7 @@ void Hospital::Login()
         }
         case 3:
         {
+            count = 0;
             int id;
             string password;
             MyString pass;
@@ -244,17 +252,22 @@ void Hospital::Login()
                     continue;    
                 }
                 pass = password;
-                if (!admin->login(pass))
+                try
                 {
-                    Gui->ShowError("Incorrect password.");
-                    count++;
-                    continue;
+                    if(admin->GetID() != id)
+                        throw Invalidinput("Invalid ID");
+                }       
+                catch(Hospitalexception& a)
+                {
+                    Gui->ShowError(a.what());
+                    count++;   
                 }
+
                 int sindex = SecurityBreach.GetIndex(id);
                 
                 if (sindex != -1 && SecurityBreach[sindex]->GetUserType() == "Admin")
                 {
-                    if (!(Day::GetTodayDate() == SecurityBreach[sindex]->GetDate() + 3))
+                    if (!(Day::GetTodayDate() > SecurityBreach[sindex]->GetDate() + 3))
                     {
                         Gui->ShowError("Account Locked due to multiple failed login attempts. Contact admin.");
                         break;
@@ -318,49 +331,67 @@ Hospital::~Hospital()
 void Hospital::AdminMenu(Admin* admin)
 {
     int choise = 0;
+
     do
     {
-        int choise = Gui->ShowAdminMenu(admin);
+        choise = Gui->ShowAdminMenu(admin);
+
         switch (choise)
-        {     
+        {
             case 1:
                 Gui->ShowAddDoctor(Doctors, admin);
                 break;
+
             case 2:
-                Gui->ShowRemoveDoctor(admin,Doctors);
+                Gui->ShowRemoveDoctor(admin, Doctors);
                 break;
+
             case 3:
                 Gui->ShowAllPatient(Patients);
                 break;
+
             case 4:
                 Gui->ShowAllDoctor(Doctors);
                 break;
+
             case 5:
                 Gui->ShowAllAppointments(Appointments);
                 break;
+
             case 6:
                 Gui->ShowUnpaidBills(Bills);
                 break;
+
             case 7:
             {
-                bool flag1 = Gui->ShowDischargePatient(admin,Patients);
+                bool flag1 = Gui->ShowDischargePatient(admin, Patients);
                 SaveAllFiles();
                 break;
             }
+
             case 8:
                 Gui->ShowDailyReport(admin);
-            case 9:
-                Gui->ShowSecurityLog();
                 break;
+
+            case 9:
+                Gui->ShowSecurityLog(SecurityBreach);
+                break;
+
             case 10:
-                Gui->ShowAddPatient(Patients,admin);
+                Gui->ShowAddPatient(Patients, admin);
+                break;
+
+            case 11:
+                // Logout
+                break;
+
             default:
                 break;
-    }    
-    } while (choise != 9);
+        }
+
+    } while (choise != 11);
+}    
     
-    
-}
 void Hospital::DoctorMenu(Doctor* doctor)
 {
     int choice;

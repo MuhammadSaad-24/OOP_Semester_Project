@@ -87,20 +87,30 @@ bool Admin::DischargePatient(const Patient* patient)
     for (int i = 0; i < Appointments->GetSize(); i++)
     {
         if((*Appointments)[i]->GetPatient() == patient)
+        {
+            (*Appointments)[i]->GetDoctor()->RemoveAppointmentofPatient(patient);
             (*Appointments)[i]->SetAppointmentStatus("Cancelled");
-
+        }
+    }
+    for (int i = 0; i < Perscriptions->GetSize(); i++)
+    {
         if((*Perscriptions)[i]->GetPatient() == patient)
+        {
+            (*Perscriptions)[i]->GetDoctor()->RemovePerscriptionofPatient(patient);
             Perscriptions->RemoveById((*Perscriptions)[i]->GetID());
-        
+        }
+    }
+    for (int i = 0; i < Bills->GetSize(); i++)
+    {
         if((*Bills)[i]->GetPatient() == patient)
             Bills->RemoveById((*Bills)[i]->GetID());
-        
     }
+    
     return 1;
 }
-ostream& operator<<(ostream& out,const Admin*& admin)
+ostream& operator<<(ostream& out,const Admin& admin)
 {
-    out << admin->ID << ',' << admin->GetFirstName() << ' ' << admin->GetLastName() << ',' <<  admin->Age << ',' << admin->Gender << ',' << admin->PhoneNo << ',' <<  admin->Password;
+    out << admin.ID << ',' << admin.GetName() << ',' <<  admin.Age << ',' << admin.Gender << ',' << admin.PhoneNo << ',' <<  admin.Password;
     return out; 
 }
 

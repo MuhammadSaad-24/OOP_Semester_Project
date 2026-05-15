@@ -19,7 +19,7 @@ private:
 public:
     Bill(const int&,Patient*&,Appointment*,const float& amount,const Day&,const MyString&);
     int GetID() const;
-    Day& GetDate();
+    Day GetDate();
     float GetAmount() const;
     void SetPaymentStatus(const MyString&);
     MyString GetPaymentStatus() const;

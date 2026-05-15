@@ -1,5 +1,7 @@
 #include"Filehandler.h"
 #include"FileNotFound.h"
+#include"Hospital.h"
+
 #include<iostream>
 using namespace std;
 void Filehandler::GetWord(const char* line,char ExtractedWord[],int& start)
@@ -182,7 +184,7 @@ void Filehandler::LoadPatientRecord(Storage<Patient*>& patient)
         //patient.IncreaseCount();
         patient.IncrimentSize();
     }
-    
+    file.close();
 }
 
 void Filehandler::SavePatientRecord(Storage<Patient*>& Patients)
@@ -194,7 +196,8 @@ void Filehandler::SavePatientRecord(Storage<Patient*>& Patients)
         throw Filenotfound("patient.txt");
     }
     
-    file << Patients;   
+    file << Patients; 
+    file.close();  
 }
 
 void Filehandler::LoadDoctorRecord(Storage<Doctor*>& doctors)
@@ -235,7 +238,7 @@ void Filehandler::LoadDoctorRecord(Storage<Doctor*>& doctors)
         doctors.IncrimentSize();
         
     }
-    
+    file.close();
 }
 
 void Filehandler::SaveDoctorsRecord(Storage<Doctor*>& Doctors)
@@ -247,10 +250,12 @@ void Filehandler::SaveDoctorsRecord(Storage<Doctor*>& Doctors)
         throw Filenotfound("doctor.txt");
     }
     
-    file << Doctors;   
+    file << Doctors; 
+    file.close();
+
 }
 
-void Filehandler::LoadAdminRecord(Admin* admin)
+void Filehandler::LoadAdminRecord(Admin*& admin)
 {
     ifstream file("admin.txt");
     
@@ -275,6 +280,8 @@ void Filehandler::LoadAdminRecord(Admin* admin)
     GetWord(line,password,start);
 
     admin = admin->Construct(id,fname,lname,age,gender,phoneNo,password);
+    file.close();
+
 }
 
 void Filehandler::SaveAdminRecord(Admin*& admin)
@@ -286,7 +293,9 @@ void Filehandler::SaveAdminRecord(Admin*& admin)
         throw Filenotfound("admin.txt");
     }
 
-    file << admin;
+    file << *admin;
+    file.close();
+
 }
 
 void Filehandler::LoadPerscriptions(Hospital* hospital)
@@ -334,6 +343,7 @@ void Filehandler::LoadPerscriptions(Hospital* hospital)
         hospital->LoadPerscription(Persid,Aid,Did,Pid,Date,medicines,notes);
         
     }
+    file.close();
      
 }
 
@@ -347,6 +357,8 @@ void Filehandler::SavePerscriptions(Storage<Perscription*>& Perscriptions)
     }
     
     file << Perscriptions;
+    file.close();
+
 }
 
 void Filehandler::LoadBills(Hospital* hospital)
@@ -381,6 +393,7 @@ void Filehandler::LoadBills(Hospital* hospital)
         hospital->LoadBills(bid,Aid,Pid,amount,status,Date);
         
     }
+    file.close();
      
 }
 void Filehandler::SaveBills(Storage<Bill*>& Bills)
@@ -393,6 +406,8 @@ void Filehandler::SaveBills(Storage<Bill*>& Bills)
     }
     
     file << Bills;
+    file.close();
+
 }
 
 void Filehandler::LoadAppointments(Hospital* hospital)
@@ -426,6 +441,8 @@ void Filehandler::LoadAppointments(Hospital* hospital)
         hospital->LoadAppointment(Did,Pid,Date,time,status,Aid);
             
     }
+    file.close();
+
 }
 
 void Filehandler::SaveAppointments(Storage<Appointment*>& Appointments)
@@ -438,6 +455,8 @@ void Filehandler::SaveAppointments(Storage<Appointment*>& Appointments)
     }
     
     file << Appointments;
+    file.close();
+
 }
 
 void Filehandler::LoadSecurityLog(Hospital* hospital)
@@ -468,6 +487,8 @@ void Filehandler::LoadSecurityLog(Hospital* hospital)
     
         hospital->LoadSecurityLog(id,time,date,userID,userType,status);    
     }
+    file.close();
+
 }
 
 void Filehandler::SaveSecurityLog(Storage<SecurityLog*>& SecurityBreach)
@@ -480,6 +501,8 @@ void Filehandler::SaveSecurityLog(Storage<SecurityLog*>& SecurityBreach)
     }
     
     file << SecurityBreach;
+    file.close();
+
 }
 void Filehandler::SaveDischargedRecord(Patient* patient)
 {
@@ -489,5 +512,7 @@ void Filehandler::SaveDischargedRecord(Patient* patient)
     if(!presFile.is_open())
         throw Filenotfound("discharged.txt");
     
-    presFile << patient;
+    presFile << *patient;
+    presFile.close();
+
 }

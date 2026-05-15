@@ -351,60 +351,57 @@ int SFML_Linkage::ShowLoginScreen()
 
 bool SFML_Linkage::ShowLogin(const string& role, int& outID, string& outPassword)
 {
-    bool done = false;
     bool cancelled = false;
-    int  failCount = 0;
+    int  count     = 0;
 
-    while (window.isOpen() && !done)
+    // get ID
+    window.clear(bgColor);
+    DrawHeader(role + " Login", "Enter your credentials");
+    DrawRect(350, 130, 500, 80, panelColor, 1, accentColor);
+    DrawText("Role: " + role, 370, 148, 18, accentColor);
+    DrawText("Enter ID and Password to continue", 370, 172, 15, subTextColor);
+    window.display();
+
+    outID = GetIntInput("Enter " + role + " ID:", 350, 280);
+
+    if (outID == 0)
+        return false;
+
+    // get password with validation
+    do
     {
         window.clear(bgColor);
         DrawHeader(role + " Login", "Enter your credentials");
+        DrawText("ID: " + to_string(outID), 350, 240, 20, accentColor);
+        window.display();
 
-        // info box
-        DrawRect(350, 130, 500, 80, panelColor, 1, accentColor);
-        DrawText("Role: " + role, 370, 148, 18, accentColor);
-        DrawText("Enter ID and Password to continue", 370, 172, 15, subTextColor);
+        outPassword = GetTextInput("Enter Password:", 350, 300, true);
 
-        // get ID
-        window.clear(bgColor);
-        DrawHeader(role + " Login");
-        outID = GetIntInput("Enter " + role + " ID:", 350, 280);
+        if (outPassword.empty())
+            return false;
 
-        if (outID == 0)
+        try
         {
-            cancelled = true;
-            break;
+            if (!Validator::ValidatePassword(outPassword))
+                throw Invalidinput("Invalid password. Minimum 6 characters required.");
+            else
+                break;  // password valid — exit loop
         }
-        int count = 0;
-        
-        do
+        catch (const Hospitalexception& e)
         {
-            window.clear(bgColor);
-            DrawHeader(role + " Login");
-            DrawText("ID: " + to_string(outID), 350, 240, 20, accentColor);
-            outPassword = GetTextInput("Enter Password:", 350, 300, true);
-            try
-            {
-                if (!Validator::ValidatePassword(outPassword))
-                    throw Invalidinput("Invalid password. Minimum 6 characters required.");
-                else
-                    cancelled = false;
-            }
-            catch(const Hospitalexception& e)
-            {
-                ShowError(e.what());
-                cancelled = true;
-                count++;
-            }
-            
-        } while (count >= 3 && !cancelled);
-        
-        if(count <= 3)
-            done = true;
-        // get password
+            ShowError(e.what());
+            count++;
+        }
+
+    } while (count < 3);
+
+    if (count >= 3)
+    {
+        ShowError("Too many failed attempts.");
+        return false;
     }
 
-    return !cancelled;
+    return true;
 }
 // ─────────────────────────────────────────────
 //  MESSAGES
@@ -531,7 +528,26 @@ int SFML_Linkage::ShowPatientMenu(Patient* p)
     }
     return choice; 
 }
+void SFML_Linkage::ShowAvailableSlotsofDay(Storage<TimeSlot*>* AvailableSlots,float& y)
+{
+    DrawRect(50, y, 1100, 30, panelColor);
+    DrawText("Hour : ", 100, y + 50, 18, accentColor);
+    DrawText("Minutes : ", 300, y + 50, 18, accentColor);
+    y += 35;
 
+    int found = 0;
+    for (int i = 0; i < AvailableSlots->GetSize(); i++)
+    {
+        Color rowCol = (found % 2 == 0) ? Color(255,255,255,5) : Color(0,0,0,0);
+        DrawRect(50, y, 1100, 28, rowCol);
+
+        DrawText(to_string((*AvailableSlots)[i]->GetHours()), 100, y + 50, 18, accentColor);
+        DrawText(to_string((*AvailableSlots)[i]->GetMinutes()), 300, y + 50, 18, accentColor);
+        found++;
+        y += 32;
+    }
+    
+}
 bool SFML_Linkage::ShowBookAppointment(Patient* patient,Storage<Doctor*>& doctors,Appointment*& app)
 {
     window.clear(bgColor);
@@ -558,6 +574,8 @@ bool SFML_Linkage::ShowBookAppointment(Patient* patient,Storage<Doctor*>& doctor
 
         do 
         {
+            window.clear(bgColor);
+            DrawHeader("Book Appointment");
             DrawText("Enter Doctor ID to book appointment : ", 100, 120, 20, accentColor);
             Did = GetIntInput("Enter Doctor ID", 100, 160);
     
@@ -591,6 +609,9 @@ bool SFML_Linkage::ShowBookAppointment(Patient* patient,Storage<Doctor*>& doctor
         
         int hour,min,dat,mon,year,flag = 1;
         count = 0;
+
+        Doctor* doctor = doctors[Dindex];
+
         do
         {
             window.clear(bgColor);
@@ -627,27 +648,39 @@ bool SFML_Linkage::ShowBookAppointment(Patient* patient,Storage<Doctor*>& doctor
             ShowError("Too many failed attempts. Returning to menu.");
             return 0;
         }
-            
-        
-        //cout << Doctors[Dindex]->AvalibleSlots;    
+
+        Day date(dat,mon,year);  
+        TimeSlot time;
+        Storage<TimeSlot*>* availableSlots = doctor->GetAvailableSlotsofDay(date);
+                    
         count = 0;
         do
         {
+            float y = 90;
             window.clear(bgColor);
-            DrawHeader("Book Appointment with Dr. " + doctors[Dindex]->GetName());
-            DrawText("Enter Time for Appointment : ", 100, 120, 20, accentColor);
-            DrawText("Hour : ", 100, 160, 18, accentColor);
-            hour = GetIntInput("", 160, 160);
-            DrawText("Minutes : ", 300, 160, 18, accentColor);
-            min = GetIntInput("", 380, 160);
+            DrawHeader("Book Appointment with Dr. " + doctors[Dindex]->GetName(),"Choose from Available Slots");
+            ShowAvailableSlotsofDay(availableSlots,y);
+
+            DrawText("Enter Time for Appointment : ", 100, y + 100, 20, accentColor);
+
+            DrawText("Hour : ", 100,y + 160, 18, accentColor);
+            hour = GetIntInput("", 160,y + 160);
+            DrawText("Minutes : ", 300, y + 160, 18, accentColor);
+            min = GetIntInput("", 380, y + 160);
         
             try
             {
-               if(!Validator::ValidateTime(hour,min))
+                if(!Validator::ValidateTime(hour,min))
                 {   
                     throw Invalidinput("Invalid Time! Use Format : HH:MM ");
                     flag = 0; 
                 }
+
+                time.SetTimeSlot(hour,min);
+
+                if (doctor->IsSlotBooked(time,date))
+                    throw SlotUnavailable(time,date);
+            
                 else
                     flag = 1;   
     
@@ -660,33 +693,34 @@ bool SFML_Linkage::ShowBookAppointment(Patient* patient,Storage<Doctor*>& doctor
             count++;
             
         }while(count < 3 && !flag);
+
+        for(int i = 0;i < availableSlots->GetSize();i++)
+        {
+            delete (*availableSlots)[i];
+            (*availableSlots)[i] = nullptr;
+        }
         
+        delete availableSlots;
+        availableSlots = nullptr;
         if (count >= 3 && !flag)
         {
             ShowError("Too many failed attempts. Returning to menu.");
             return 0;
         }
 
-        TimeSlot time;
-        Day date;  
-        date.SetDay(dat,mon,year);
-        time.SetTimeSlot(hour,min);
 
         try
         {
-            if (!doctors[Dindex]->CheckAvalibleSlot(time,date))
-                throw SlotUnavailable(time,date);
-            
-            if(patient->GetBalance() < doctors[Dindex]->GetFee())
-                throw Insufficientfunds(patient->GetBalance(), doctors[Dindex]->GetFee());
+            if(patient->GetBalance() < doctor->GetFee())
+                throw Insufficientfunds(patient->GetBalance(), doctor->GetFee());
 
             else
             {
                 app = new Appointment(Storage<Appointment*>::GetCount(), date, time, doctors[Dindex],patient);
-                doctors[Dindex]->AddAppointment(app);
+                doctor->AddAppointment(app);
                 patient->Bookappointment(app);
+                ShowSuccess("Appointment ID : " + to_string(Storage<Appointment*>::GetCount()) + " with Dr. " + doctor->GetName() + " on " + date.GetString() + " at " + time.GetString() + "is Fixed");
                 Storage<Appointment*>::IncreaseCount();
-                ShowSuccess("Specialization entered: " + spec + "\nAppointment booked with Dr. " + doctors[Dindex]->GetFirstName().GetString() + " " + doctors[Dindex]->GetLastName().GetString() + " on " + to_string(dat) + "/" + to_string(mon) + "/" + to_string(year) + " at " + to_string(hour) + ":" + (min < 10 ? "0" : "") + to_string(min));
                 
                 return 1;
             }
@@ -724,12 +758,26 @@ void SFML_Linkage::ShowCancelAppointment(Patient* p,Storage<Appointment*>& appoi
 
     int Aindex = appointments.GetIndex(id);
 
-    if(Aindex == -1 || !(appointments[Aindex]->GetPatient() == p) && Validator::ValidateToLowerString("pending",appointments[Aindex]->GetAppointmentStatus().GetString()))
+    try
     {
-        ShowError("Invalid Appointment ID or appointment is not pending.");
+        if(Aindex == -1)
+        {
+            throw Invalidinput("Invalid Appointment ID ");
+        }
+        if(!(appointments[Aindex]->GetPatient() == p))
+            throw Invalidinput("Appointment Does Not Belong To You");
+
+        if(!Validator::ValidateToLowerString("pending",appointments[Aindex]->GetAppointmentStatus().GetString()))
+            throw Invalidinput("Appointment is Not Pending");
+    }
+    catch(Hospitalexception& e)
+    {
+        ShowError(e.what());
         return;
     }
-    else if (ShowConfirm("Cancel appointment ID: " + to_string(id) + "?"))
+    
+    
+    if (ShowConfirm("Cancel appointment ID: " + to_string(id) + "?"))
     {
         bool result = p->CancelAppointment(id);
         ShowSuccess("Appointment cancelled successfully. Fee refunded.");
@@ -847,12 +895,14 @@ void SFML_Linkage::ShowPayBill(Patient* p,Storage<Bill*>& bills)
     bool billFound = false;
     for (int i = 0; i < bills.GetSize(); i++)
     {
-        if (bills[i]->GetPatient() == p && bills[i]->GetPaymentStatus().GetString() == "unpaid")
+        if (bills[i]->GetPatient() == p && Validator::ValidateToLowerString("unpaid",bills[i]->GetPaymentStatus().GetString()))
         {
             DrawText(to_string(bills[i]->GetID()), 50, y + 4, 16, textColor);
             DrawText(to_string(bills[i]->GetAppointment()->GetID()), 200, y + 4, 16, textColor);
             DrawText("PKR " + to_string(bills[i]->GetAmount()), 450, y + 4, 16, textColor);
             DrawText(bills[i]->GetDate().GetString(), 550, y + 4, 16, textColor);
+            
+            y+= 35;
             billFound = true;
         }
     }
@@ -893,7 +943,7 @@ void SFML_Linkage::ShowTopUp(Patient* p)
     if (ShowConfirm("Add PKR " + to_string((int)amount) + " to your balance?"))
     {
         p->operator+=(amount);
-        ShowSuccess("Balance updated. New balance: PKR " + to_string((int)p->GetBalance()));
+        ShowSuccess("Balance updated. New balance: PKR " + to_string(p->GetBalance()));
     }
 }
 
@@ -916,9 +966,7 @@ bool SFML_Linkage::ShowPatientsPendingAppointments(Storage<Appointment*>& appoin
     for (int i = 0; i < appointments.GetSize() && y < 730; i++)
     {
         // case insensitive comparison using tolower
-        bool match = Validator::ValidateToLowerString("pending",appointments[i]->GetAppointmentStatus().GetString());
-
-        if (match)
+        if (Validator::ValidateToLowerString("pending",appointments[i]->GetAppointmentStatus().GetString()))
         {
             Color rowCol = (found % 2 == 0) ? Color(255,255,255,5) : Color(0,0,0,0);
             DrawRect(50, y, 1100, 28, rowCol);
@@ -1385,18 +1433,19 @@ int SFML_Linkage::ShowAdminMenu(Admin* a)
     };
 
     bool running = true;
+    int choice;
     while (running && window.isOpen())
     {
-        int choice = ShowMenu("Admin Panel", options, 11, "MediCore Administration");
+        window.clear(bgColor);
 
-        if (choice == 11)
-            running = false;
-        
-        return choice;
-    
+        DrawHeader("Patient Menu", "Welcome, " + a->GetName());
+        DrawRect(900, 78, 280, 30, Color(0, 80, 50), 1, successColor);
+
+        choice = ShowMenu("Admin Panel", options, 11, "MediCore Administration");
+        running = false;  
     }
-    
-    return -1;
+
+    return choice;
 }
 
 bool SFML_Linkage::ShowAddDoctor(Storage<Doctor*>& doctors, Admin* a)
@@ -1426,7 +1475,7 @@ bool SFML_Linkage::ShowAddDoctor(Storage<Doctor*>& doctors, Admin* a)
         }
         catch(Hospitalexception& a)
         {
-            window.clear(bgColor); DrawHeader("Add Patient");
+            window.clear(bgColor); DrawHeader("Add Doctor");
             ShowError(a.what());
             flag = 0;
             count++;
@@ -1438,9 +1487,9 @@ bool SFML_Linkage::ShowAddDoctor(Storage<Doctor*>& doctors, Admin* a)
     if(count >= 3) return 0;
     
     window.clear(bgColor); DrawHeader("Add Doctor");
-    MyString Gender = GetTextInput("Enter Gender :", 100, 110, true);
+    MyString Gender = GetTextInput("Enter Gender :", 100, 110);
     window.clear(bgColor); DrawHeader("Add Doctor");
-    MyString Age = GetTextInput("Enter Age :", 100, 110, true);
+    MyString Age = GetTextInput("Enter Age :", 100, 110);
     window.clear(bgColor); DrawHeader("Add Doctor");
     float  fee    = GetFloatInput("Consultation Fee (PKR):", 100, 110);
     
@@ -1450,7 +1499,7 @@ bool SFML_Linkage::ShowAddDoctor(Storage<Doctor*>& doctors, Admin* a)
     do
     {
         window.clear(bgColor); DrawHeader("Add Doctor");
-        pass   = GetTextInput("Create Password (min 6 chars):", 100, 110, true);
+        pass   = GetTextInput("Create Password (min 6 chars):", 100, 110);
         try
         {
             if(!Validator::ValidatePassword(pass))
@@ -1460,7 +1509,7 @@ bool SFML_Linkage::ShowAddDoctor(Storage<Doctor*>& doctors, Admin* a)
         }
         catch(Hospitalexception& a)
         {
-            window.clear(bgColor); DrawHeader("Add Patient");
+            window.clear(bgColor); DrawHeader("Add Doctor");
             ShowError(a.what());
             count++;
         }
@@ -1471,7 +1520,7 @@ bool SFML_Linkage::ShowAddDoctor(Storage<Doctor*>& doctors, Admin* a)
     
     if (ShowConfirm("Add Dr. " + fname + " " + lname + " (" + spec + ")?"))
     {
-        ShowSuccess("Doctor added successfully.");
+        ShowSuccess("Doctor ID : " + to_string(Storage<Doctor*>::GetCount()) + " Added Successfully");
         //doc = new Doctor(id,);
         a->AddDoctors(doctors,fname,lname,stoi(Age),Gender,contact,pass,spec,fee);
         return 1;
@@ -1515,9 +1564,9 @@ bool SFML_Linkage::ShowAddPatient(Storage<Patient*>& patients, Admin* a)
     if(count >= 3) return 0;
     
     window.clear(bgColor); DrawHeader("Add Patient");
-    MyString Gender = GetTextInput("Enter Gender :", 100, 110, true);
+    MyString Gender = GetTextInput("Enter Gender :", 100, 110);
     window.clear(bgColor); DrawHeader("Add Patient");
-    MyString Age = GetTextInput("Enter Age :", 100, 110, true);
+    MyString Age = GetTextInput("Enter Age :", 100, 110);
     window.clear(bgColor); DrawHeader("Add Patient");
     float  fee    = GetFloatInput("Balance (PKR):", 100, 110);
     
@@ -1550,7 +1599,7 @@ bool SFML_Linkage::ShowAddPatient(Storage<Patient*>& patients, Admin* a)
     
     if (ShowConfirm("Add Mr. " + fname + " " + lname + "?"))
     {
-        ShowSuccess("Patient added successfully.");
+        ShowSuccess("Patient ID : "+to_string(Storage<Patient*>::GetCount())+" Added successfully.");
         //doc = new Patient(id,);
         a->AddPatient(patients,fname,lname,stoi(Age),Gender,contact,pass,fee);
         return 1;
@@ -1580,6 +1629,7 @@ void SFML_Linkage::ShowRemoveDoctor(Admin* admin,Storage<Doctor*>& Doctors)
     catch(Hospitalexception& a)
     {
         ShowError(a.what());
+        return;
     }
     if (ShowConfirm("Remove Doctor ID: " + to_string(id) + "? This cannot be undone."))
     {
@@ -1611,11 +1661,12 @@ bool SFML_Linkage::ShowDischargePatient(Admin* admin,Storage<Patient*>& Patients
     catch(Hospitalexception& a)
     {
         ShowError(a.what());
+        return 0;
     }
     if (ShowConfirm("Remove Patient ID: " + to_string(id) + "? This cannot be undone."))
     {
         admin->DischargePatient(Patients[Pindex]);
-        ShowSuccess("Doctor removed successfully.");
+        ShowSuccess("Patient removed successfully.");
         Filehandler files;
         files.SaveDischargedRecord(Patients[Pindex]);
         Patients.RemoveById(id);
@@ -1760,12 +1811,19 @@ void SFML_Linkage::ShowAllAppointments(Storage<Appointment*>& appointments)
     DrawText("Status",  800, y + 6, 15, accentColor);
     y += 35;
 
-    for (int i = 0; i < appointments.GetSize(); i++)
+    if(appointments.GetSize() != 0)
     {
-        ShowAppointment(appointments[i], y);
-        DrawDivider(y + 28);
-        y += 32;
+        for (int i = 0; i < appointments.GetSize(); i++)
+        {
+            if(appointments[i] != nullptr)
+            {
+                ShowAppointment(appointments[i], y);
+                DrawDivider(y + 28);
+                y += 32;
+            }   
+        }
     }
+    DrawText("Total Appointments : " + to_string(appointments.GetSize()), 60, y + 10, 16, successColor);
 
     DrawText("Press any key to go back", 60, y + 35, 16, subTextColor);
 
@@ -1805,15 +1863,22 @@ void SFML_Linkage::ShowUnpaidBills(Storage<Bill*>& bills)
     DrawText("Date",     650, y + 6, 15, accentColor);
     y += 35;
 
-    for (int i = 0; i < bills.GetSize(); i++)
+    if(bills.GetSize() != 0)
     {
-        if (Validator::ValidateToLowerString("unpaid", bills[i]->GetPaymentStatus().GetString()))
+        for (int i = 0; i < bills.GetSize(); i++)
         {
-            ShowBill(bills[i], y);
-            DrawDivider(y + 28);
-            y += 32;
+            if (Validator::ValidateToLowerString("unpaid", bills[i]->GetPaymentStatus().GetString()))
+            {
+                if(bills[i] != nullptr)
+                {
+                    ShowBill(bills[i], y);
+                    DrawDivider(y + 28);
+                    y += 32;
+                }
+            }
         }
     }
+    DrawText("Total Bills : " + to_string(bills.GetSize()), 60, y + 10, 16, successColor);
     
     DrawText("Press any key to go back", 60, y + 35, 16, subTextColor);
 
@@ -1832,33 +1897,56 @@ void SFML_Linkage::ShowUnpaidBills(Storage<Bill*>& bills)
     }
 }
 
-void SFML_Linkage::ShowSecurityLog()
+void SFML_Linkage::ShowSecurityLog(Storage<SecurityLog*>& SecuityBreach)
 {
     window.clear(bgColor);
     DrawHeader("Security Log");
 
-    // read security_log.txt
-    ifstream file("securitylog.txt");
-    float y = 110;
+    float y = 110;  // float not int
 
-    if (!file.is_open())
+    if (SecuityBreach.GetSize() == 0)
     {
         DrawText("No security events logged.", 60, y, 20, subTextColor);
     }
     else
     {
-        char line[200];
-        int  i = 0;
-        while (file.getline(line, 200) && y < 750)
+        DrawRect(50, y, 1100, 30, panelColor);
+        DrawText("Log ID",    60,  y + 6, 15, accentColor);
+        DrawText("User ID",   150, y + 6, 15, accentColor);
+        DrawText("User Type", 260, y + 6, 15, accentColor);
+        DrawText("Time",      350, y + 6, 15, accentColor);
+        DrawText("Date",      500, y + 6, 15, accentColor);
+        DrawText("Status",    650, y + 6, 15, accentColor);
+        y += 35;
+
+        for (int i = 0; i < SecuityBreach.GetSize() && y < 730; i++)
         {
-            Color col = (i % 2 == 0) ? textColor : subTextColor;
-            DrawText(string(line), 60, y, 16, col);
-            y += 25;
-            i++;
+            // check for null pointer
+            if (SecuityBreach[i] != nullptr)
+            {
+
+                Color rowCol = (i % 2 == 0) ? Color(255,255,255,5) : Color(0,0,0,0);
+                DrawRect(50, y, 1100, 28, rowCol);
+
+                DrawText(to_string(SecuityBreach[i]->GetLogID()),                    60,  y + 4, 15, textColor);
+                DrawText(to_string(SecuityBreach[i]->GetID()),                       150, y + 4, 15, textColor);
+                DrawText(string(SecuityBreach[i]->GetUserType().GetString()),         260, y + 4, 15, textColor);
+                DrawText(string(SecuityBreach[i]->GetTime().GetString()),             350, y + 4, 15, textColor);
+                DrawText(string(SecuityBreach[i]->GetDate().GetString()),             500, y + 4, 15, textColor);
+
+                // color status
+                string status = string(SecuityBreach[i]->GetStatus().GetString());
+                Color  sCol   = status == "Failed Login Attempt" ? errorColor : warningColor;
+                DrawText(status, 650, y + 4, 15, sCol);
+
+                DrawDivider(y + 28);
+                y += 32;
+        
+            }    
         }
-        file.close();
     }
 
+    DrawText("Total Records: " + to_string(SecuityBreach.GetSize()), 60, y + 10, 16, successColor);
     DrawText("Press any key to go back", 60, 760, 15, subTextColor);
     window.display();
 
@@ -1889,20 +1977,13 @@ void SFML_Linkage::ShowDailyReport(Admin* a)
     int unpaidBillsCount = a->GetUnpaidBillsCount();
     // placeholders — connect to your report logic
     DrawInfoBox("Total Appointments Today", to_string(totalAppointments), 60,  y);
-    DrawInfoBox("Unpaid Bills Count",       to_string(unpaidBillsCount), 420, y);
+    DrawInfoBox("Unpaid Bills Count",       to_string(unpaidBillsCount), 420, y + 50);
+    DrawInfoBox("Total Security Breaches",       to_string(Storage<SecurityLog*>::GetCount()), 620, y + 100);
+    
     y += 80;
 
     DrawDivider(y); y += 15;
 
-    // DrawText("Doctor-wise Summary:", 60, y, 20, accentColor); y += 35;
-    // DrawRect(50, y, 1100, 30, panelColor);
-    // DrawText("Doctor Name", 60,  y + 6, 15, accentColor);
-    // DrawText("Completed",   400, y + 6, 15, accentColor);
-    // DrawText("Pending",     600, y + 6, 15, accentColor);
-    // DrawText("No-Show",     800, y + 6, 15, accentColor);
-    // y += 35;
-
-    //DrawText("(Connect to your GenerateDailyReport logic)", 60, y, 18, subTextColor);
     DrawText("Press any key to go back", 60, 760, 15, subTextColor);
 
     window.display();
