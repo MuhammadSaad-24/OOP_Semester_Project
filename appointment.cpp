@@ -1,0 +1,88 @@
+#include"appointment.h"
+#include<iostream>
+
+using namespace std;
+
+Appointment::Appointment(const int& id,const Day& d,const TimeSlot& t, Doctor*& doc, Patient*& pat) : ID(id), date(d),time(t) 
+{
+    doctor = doc;
+    patient = pat;
+    AppointmentStatus = move(MyString("Pending"));
+}
+MyString Appointment::GetAppointmentStatus() const
+{
+    return AppointmentStatus;
+}
+void Appointment::SetAppointmentStatus(const MyString& Newstatus)
+{
+    AppointmentStatus = Newstatus;
+}
+
+Day& Appointment::GetDate()
+{
+    return date;
+}
+TimeSlot& Appointment::GetTime()
+{
+    return time;
+}
+void Appointment::DisplayAppointment() const
+{
+    cout << "Appointment ID : " << ID << endl;
+    cout << "Doctor Name : " << doctor->GetName() << endl;
+    date.PrintDay();
+    time.PrintTimeSlot();
+}
+
+ostream& operator<<(ostream& out,const Appointment& appointment)
+{
+    out << appointment.ID <<  ',' << appointment.patient->GetID() << ',' << appointment.doctor->GetID() << ',' << appointment.date << ',' << appointment.time << ',' << appointment.AppointmentStatus << endl;
+    
+    return out;
+} 
+void Appointment::CancelAppointment()
+{
+    SetAppointmentStatus("Cancelled");
+    patient->operator+=(doctor->GetFee());
+}
+
+
+bool Appointment::CompareDID(Doctor* obj)
+{
+    if(obj->GetID() == doctor->GetID())
+    {
+        return true;
+    }
+
+    return false;
+}
+
+bool Appointment::operator==(const Appointment* other) const
+{
+    return ID == other->ID;
+}
+
+Doctor* Appointment::GetDoctor()
+{
+    return doctor;
+}
+
+Patient* Appointment::GetPatient()
+{
+    return patient;
+}
+
+bool Appointment::ComparePID(Patient* obj)
+{
+    if(obj->GetID() == patient->GetID())
+    {
+        return true;
+    }
+
+    return false;
+}
+
+int Appointment::GetID() const
+{
+    return ID;
+}

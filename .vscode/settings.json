@@ -1,0 +1,6 @@
+{
+    "editor.autoIndentOnPaste": true,
+    "C_Cpp.errorSquiggles": "enabled",
+    "editor.inlineSuggest.edits.allowCodeShifting": "never",
+    "editor.acceptSuggestionOnEnter": "off"
+}

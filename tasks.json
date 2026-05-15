@@ -1,0 +1,45 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build SFML Project",
+            "type": "shell",
+            "command": "g++",
+            "args": [
+                "-std=c++17",
+                "${workspaceFolder}/Address.cpp",
+                "${workspaceFolder}/admin.cpp",
+                "${workspaceFolder}/appointment.cpp",
+                "${workspaceFolder}/bill.cpp",
+                "${workspaceFolder}/Date.cpp",
+                "${workspaceFolder}/Doctor.cpp",
+                "${workspaceFolder}/Filehandler.cpp",
+                "${workspaceFolder}/FileNotFound.cpp",
+                "${workspaceFolder}/GUI.cpp",
+                "${workspaceFolder}/Hospital.cpp",
+                "${workspaceFolder}/HospitalException.cpp",
+                "${workspaceFolder}/InsufficientFundsException.cpp",
+                "${workspaceFolder}/InvalidInputException.cpp",
+                "${workspaceFolder}/MyString.cpp",
+                "${workspaceFolder}/main.cpp",
+                "${workspaceFolder}/Name.cpp",
+                "${workspaceFolder}/Patient.cpp",
+                "${workspaceFolder}/perscription.cpp",
+                "${workspaceFolder}/Person.cpp",
+                "${workspaceFolder}/SecurityLog.cpp",
+                "${workspaceFolder}/SlotUnavalibleException.cpp",
+                "${workspaceFolder}/Template.cpp",
+                "${workspaceFolder}/Time.cpp",
+                "${workspaceFolder}/Validator.cpp",
+                "-o",
+                "${workspaceFolder}/main",
+                "-I${workspaceFolder}",
+                "-lsfml-graphics",
+                "-lsfml-window",
+                "-lsfml-system"
+            ],
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": ["$gcc"]
+        }
+    ]
+}

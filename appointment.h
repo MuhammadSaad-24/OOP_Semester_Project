@@ -1,0 +1,45 @@
+#ifndef APPOINTMENT
+#define APPOINTMENT
+
+#include"Date.h"
+#include"Time.h"
+#include"Validator.h"
+#include"HospitalException.h"
+#include"InvalidInputException.h"
+//#include"SlotUnavailableException.h"
+#include"Patient.h"
+#include"Doctor.h"
+#include"InsufficientFundsException.h"
+#include"bill.h"
+
+class Doctor;
+class Patient;
+
+class Appointment
+{
+    const int ID;
+    Doctor* doctor;
+    Day date;
+    TimeSlot time;
+    MyString AppointmentStatus;
+    Patient* patient;
+    //Bill bill;
+public:
+    Appointment(const int&,const Day&,const TimeSlot&,Doctor*&, Patient*&);
+    bool operator==(const Appointment* other) const;
+    MyString GetAppointmentStatus() const;
+    void SetAppointmentStatus(const MyString&);
+    void CancelAppointment();
+    Day& GetDate();
+    TimeSlot& GetTime();
+    friend ostream& operator<<(ostream&,const Appointment&); 
+    int GetID() const;
+    void DisplayAppointment() const;
+    Doctor* GetDoctor();
+    Patient* GetPatient();
+    bool operator==(const Appointment& other);
+    bool CompareDID(Doctor* object);
+    bool ComparePID(Patient* object);
+};
+
+#endif 
