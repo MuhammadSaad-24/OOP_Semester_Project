@@ -30,6 +30,7 @@
                 "${workspaceFolder}/SecurityLog.cpp",
                 "${workspaceFolder}/SlotUnavailableException.cpp",
                 "${workspaceFolder}/Time.cpp",
+                //"${workspaceFolder}/Template.cpp",
                 "${workspaceFolder}/Validator.cpp",
                 "-o",
                 "${workspaceFolder}/MediCore",

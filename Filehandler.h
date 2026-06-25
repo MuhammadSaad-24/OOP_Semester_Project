@@ -8,7 +8,7 @@
 #include"Person.h"
 #include"Patient.h"
 #include"admin.h"
-#include"Template.h"
+#include"Template.cpp"
 #include"HospitalException.h"
 #include"FileNotFound.h"
 #include"SecurityLog.h"
@@ -22,6 +22,7 @@ using namespace std;
 
 class SecurityLog;
 class Hospital;
+
 class Filehandler
 {
 private:

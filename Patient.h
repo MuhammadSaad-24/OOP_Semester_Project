@@ -17,8 +17,9 @@ class Bill;
 class Patient : public Person
 {
 private:
-    Storage<Appointment*> appointment;
-    Storage<Bill*> bills;
+    Storage<Appointment> appointment;
+    Storage<Bill> bills;
+    Storage<Perscription> perscriptions;
     float balance;
 public:
     Patient(const int& id ,const MyString& fname,const MyString& lname,const int& age,const MyString& gender,const MyString& contact,const MyString& pass,const float& balance);
@@ -41,6 +42,7 @@ public:
     friend bool operator==(const Patient&,const Patient&);
     void AddBill(Bill*&);
     bool PayBill(Bill*&);
+    void AddPerscription(Perscription*&);
 };
 
 #endif

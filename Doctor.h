@@ -19,8 +19,8 @@ class Doctor : public Person
 {
 private:
     //const int DoctorID;
-    Storage<Appointment*> appointments;
-    Storage<Perscription*> prescriptions;
+    Storage<Appointment> appointments;
+    Storage<Perscription> prescriptions;
     MyString Specialization;
     float fees;
 public:
@@ -42,7 +42,7 @@ public:
     bool WritePerscription(Perscription*);
     MyString UpdateDoctorRecord() const;
     bool IsSlotBooked(const TimeSlot& slot,const Day& day) const;
-    Storage<TimeSlot*>* GetAvailableSlotsofDay(const Day&);
+    Storage<TimeSlot>* GetAvailableSlotsofDay(const Day&);
     bool login(const MyString& password) override;
     bool operator==(const Doctor& other) const;
     ~Doctor();
