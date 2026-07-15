@@ -3,11 +3,17 @@
 
 using namespace std;
 
-Appointment::Appointment(const int& id,const Day& d,const TimeSlot& t, Doctor*& doc, Patient*& pat) : ID(id), date(d),time(t) 
+Appointment::Appointment(const int& id,const Day& d,const TimeSlot& t, Doctor*& doc, Patient*& pat,const MyString& astatus) : ID(id), date(d),time(t) 
 {
     doctor = doc;
     patient = pat;
-    AppointmentStatus = move(MyString("Pending"));
+    
+    if(date < Day::GetTodayDate() && Validator::ValidateToLowerString("pending",astatus))
+    {
+        AppointmentStatus = "No-Show";
+    }
+    else
+        AppointmentStatus = astatus;
 }
 
 MyString Appointment::GetAppointmentStatus() const

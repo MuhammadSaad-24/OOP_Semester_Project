@@ -45,7 +45,7 @@ public:
     static void Destroy();
     void LoadPatient();
     void LoadDoctor();
-    void LoadAppointment(const int Aid,const int& Did,const int& Pid,Day&,TimeSlot&,const string status);
+    void LoadAppointment(const int Aid,const int& Did,const int& Pid,Day&,TimeSlot&,const MyString status);
     void LoadPerscription(const int PersId,const int& Aid,const int& Did,const int& Pid,const Day&,const MyString medicines[],const int&,const MyString& notes);
     void LoadBills(const int Bid,const int& aid,const int& Pid,const float& amount,const char* status,Day&);
     void LoadSecurityLog(const int& id,TimeSlot&,Day&,const int& userID,const MyString& userType,const MyString& status);
@@ -53,8 +53,8 @@ public:
     void PatientMenu(Patient*);
     void DoctorMenu(Doctor*);
     void AdminMenu();
-    void SortAppointmentsAscending();
-    void SortPerscriptionsDesending();
+    void SortAppointmentsDescending();
+    void SortPerscriptionsAsending();
     ~Hospital();
 };
 #endif

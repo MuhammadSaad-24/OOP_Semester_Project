@@ -18,6 +18,8 @@ public:
     int GetMinutes() const;
     int GetHours() const;
     bool operator==(const TimeSlot&) const;
+    bool operator<(const TimeSlot&) const;
+    bool operator>(const TimeSlot&) const;
     MyString GetString() const;
     static TimeSlot GetTodayTime();
     friend ostream& operator<<(ostream& out,const TimeSlot& time);

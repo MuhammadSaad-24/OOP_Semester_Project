@@ -64,6 +64,26 @@ bool TimeSlot::operator==(const TimeSlot& other) const
     return Hour == other.Hour && Minute == other.Minute; 
 }
 
+bool TimeSlot::operator<(const TimeSlot& other) const
+{
+    if(Hour < other.Hour)
+        return 1;
+    else if(Hour == other.Hour && Minute < other.Minute)
+        return 1;
+    
+    return 0;
+}
+
+bool TimeSlot::operator>(const TimeSlot& other) const
+{
+    if(Hour > other.Hour)
+        return 1;
+    else if(Hour == other.Hour && Minute > other.Minute)
+        return 1;
+    
+    return 0;
+}
+
 TimeSlot TimeSlot::GetTodayTime()
 {
     time_t now = time(0);

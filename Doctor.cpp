@@ -156,7 +156,7 @@ bool Doctor::IsSlotBooked(const TimeSlot& slot, const Day& day)
         Appointment* app = appointments[i];
 
         // check same doctor, same day, same time
-        if (app->GetDoctor() == this && app->GetDate() == day && app->GetTime() == slot)
+        if (app->GetDate() == day && app->GetTime() == slot)
         {
             return 1;
         }
@@ -175,7 +175,7 @@ Storage<TimeSlot>* Doctor::GetAvailableSlotsofDay(const Day& date)
         (*AvailableSlots)++;
     }
 
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < AvailableSlots->GetSize(); i++)
     {
         if(IsSlotBooked(*(*AvailableSlots)[i],date))
         {

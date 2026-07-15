@@ -23,6 +23,7 @@ public:
     Day operator+(const int& days);
     bool operator==(const Day&) const;
     bool operator>(const Day&) const;
+    bool operator<(const Day&) const;
     MyString GetString();
     friend ostream& operator<<(ostream& out,const Day& date);
     ~Day();

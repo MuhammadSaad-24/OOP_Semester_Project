@@ -1983,6 +1983,7 @@ int SFML_Linkage::ShowAdminMenu(Admin* a)
     string options[] = 
     {
         "Add Doctor",
+        "Add Patient",
         "Remove Doctor",
         "View All Patients",
         "View All Doctors",
@@ -1991,7 +1992,6 @@ int SFML_Linkage::ShowAdminMenu(Admin* a)
         "Discharge Patient",
         "View Security Log",
         "Generate Daily Report",
-        "Add Patient",
         "Logout"
     };
 
@@ -2014,6 +2014,8 @@ int SFML_Linkage::ShowAdminMenu(Admin* a)
 bool SFML_Linkage::ShowAddDoctor(Storage<Doctor>& doctors, Admin* a)
 {
     int count = 0;
+    bool flag = 1;
+
     window.clear(bgColor);
     DrawHeader("Add Doctor");
 
@@ -2026,15 +2028,14 @@ bool SFML_Linkage::ShowAddDoctor(Storage<Doctor>& doctors, Admin* a)
     MyString contact;
     do
     {
+        flag = 1;
+
         window.clear(bgColor); DrawHeader("Add Doctor");
         contact = GetTextInput("Contact (11 digits):", 100, 110);
-        bool flag = 0;
         try
         {
             if(!Validator::ValidateContact(contact))
                 throw Invalidinput("Invaid Input! (11 Digits only,Avoid any Character)");
-            else
-                break;
         }
         catch(Hospitalexception& a)
         {
@@ -2045,9 +2046,15 @@ bool SFML_Linkage::ShowAddDoctor(Storage<Doctor>& doctors, Admin* a)
             continue;
         }
     
-    }while(count <= 3);
+    }while(count <= 3 && !flag);
 
-    if(count >= 3) return 0;
+    
+    if(count >= 3 && !flag)
+    {
+        ShowError("Too Many Wrong attempts. Returning To Menu");
+        return flag;
+    }    
+    
     
     window.clear(bgColor); DrawHeader("Add Doctor");
     MyString Gender = GetTextInput("Enter Gender :", 100, 110);
@@ -2061,25 +2068,32 @@ bool SFML_Linkage::ShowAddDoctor(Storage<Doctor>& doctors, Admin* a)
 
     do
     {
+        flag = 1;
+
         window.clear(bgColor); DrawHeader("Add Doctor");
         pass   = GetTextInput("Create Password (min 6 chars):", 100, 110);
         try
         {
             if(!Validator::ValidatePassword(pass))
                 throw Invalidinput("Invaid Input! Minimum 6 characters and Avoid Spaces");
-            else
-                break;
         }
         catch(Hospitalexception& a)
         {
             window.clear(bgColor); DrawHeader("Add Doctor");
             ShowError(a.what());
             count++;
+            flag = 0;
         }
     
-    }while(count <= 3);
+    }while(count <= 3 && !flag);
 
-    if(count >= 3) return 0;
+    
+    if(count >= 3 && !flag)
+    {
+        ShowError("Too Many Wrong attempts. Returning To Menu");
+        return flag;
+    }    
+    
     
     if (ShowConfirm("Add Dr. " + fname + " " + lname + " (" + spec + ")?"))
     {
@@ -2094,6 +2108,8 @@ bool SFML_Linkage::ShowAddDoctor(Storage<Doctor>& doctors, Admin* a)
 bool SFML_Linkage::ShowAddPatient(Storage<Patient>& patients, Admin* a)
 {
     int count = 0;
+    bool flag  = 1;
+
     window.clear(bgColor);
     DrawHeader("Add Patient");
 
@@ -2104,6 +2120,8 @@ bool SFML_Linkage::ShowAddPatient(Storage<Patient>& patients, Admin* a)
     MyString contact;
     do
     {
+        flag = 1;
+
         window.clear(bgColor); DrawHeader("Add Patient");
         contact = GetTextInput("Contact (11 digits):", 100, 110);
         
@@ -2111,19 +2129,24 @@ bool SFML_Linkage::ShowAddPatient(Storage<Patient>& patients, Admin* a)
         {
             if(!Validator::ValidateContact(contact))
                 throw Invalidinput("Invaid Input! (11 Digits only,Avoid any Character)");
-            else
-                break;
         }
         catch(Hospitalexception& a)
         {
             window.clear(bgColor); DrawHeader("Add Patient");
             ShowError(a.what());
             count++;
+            flag = 0;
         }
     
-    }while(count <= 3);
+    }while(count <= 3 && !flag);
 
-    if(count >= 3) return 0;
+    
+    if(count >= 3 && !flag)
+    {
+        ShowError("Too Many Wrong attempts. Returning To Menu");
+        return flag;
+    }    
+    
     
     window.clear(bgColor); DrawHeader("Add Patient");
     MyString Gender = GetTextInput("Enter Gender :", 100, 110);
@@ -2137,27 +2160,34 @@ bool SFML_Linkage::ShowAddPatient(Storage<Patient>& patients, Admin* a)
 
     do
     {
+        flag = 1;
+
         window.clear(bgColor); DrawHeader("Add Patient");
         pass   = GetTextInput("Create Password (min 6 chars):", 100, 110, true);
         try
         {
             if(!Validator::ValidatePassword(pass))
                 throw Invalidinput("Invaid Input! Minimum 6 characters and Avoid Spaces");
-            else
-                break;
         }
         catch(Hospitalexception& a)
         {
             window.clear(bgColor); DrawHeader("Add Patient");
             ShowError(a.what());
             count++;
+            flag = 0;
             //DrawText(a.what(),500,1000,40,Color::Red);
-            continue;
+            
         }
     
-    }while(count <= 3);
+    }while(count <= 3 && !flag);
 
-    if(count >= 3) return 0;
+    
+    if(count >= 3 && !flag)
+    {
+        ShowError("Too Many Wrong attempts. Returning To Menu");
+        return flag;
+    }    
+    
     
     if (ShowConfirm("Add Mr. " + fname + " " + lname + "?"))
     {
@@ -2172,13 +2202,16 @@ bool SFML_Linkage::ShowAddPatient(Storage<Patient>& patients, Admin* a)
 
 void SFML_Linkage::ShowRemoveDoctor(Admin* admin,Storage<Doctor>& Doctors)
 {
-    window.clear(bgColor);
-    DrawHeader("Remove Doctor");
-
+    
     int Dindex = 0,count = 0,id;
     bool flag = 1;
     do
     {
+        flag = 1;
+
+        window.clear(bgColor);
+        DrawHeader("Remove Doctor");
+
         try
         {
             id = GetIntInput("Enter Doctor ID to remove:", 100, 200);
@@ -2191,14 +2224,28 @@ void SFML_Linkage::ShowRemoveDoctor(Admin* admin,Storage<Doctor>& Doctors)
                 throw Hospitalexception("Doctor Has Pending Appointments! ");
             
         }
+        catch(Invalidinput& a)
+        {
+            ShowError(a.what());
+            flag = false;
+            count++;
+        }
         catch(Hospitalexception& a)
         {
             ShowError(a.what());
-            return;
+            flag = false;
+            count++;
+            return ;
         }
         
-    }while(count < 3 && !flag); 
-    
+    }while(count < 3 && !flag);
+
+    if(count >= 3 && !flag)
+    {
+        ShowError("Too Many Wrong attempts. Returning To Menu");
+        return;
+    } 
+
     if (ShowConfirm("Remove Doctor ID: " + to_string(id) + "? This cannot be undone."))
     {
         admin->RemoveDoctor(id);
@@ -2228,22 +2275,31 @@ int SFML_Linkage::ShowDischargePatient(Storage<Patient>& Patients)
             Pindex = Patients.GetIndex(id);
     
             if(Patients[Pindex]->CheckUnpaidBills())
-                throw Hospitalexception("Patient Has Unpaid Bills! ");
+                throw Hospitalexception("Patient Has Unpaid Bills!");
             
         }
-        catch(Hospitalexception& a)
+        catch(Invalidinput& a)
         {
             ShowError(a.what());
             count++;
             flag = 0;
         }
+        catch(Hospitalexception& a)
+        {
+            ShowError(a.what());
+            return flag;
+        }
 
     }while(count < 3 && !flag); 
     
-    if (ShowConfirm("Remove Patient ID: " + to_string(id) + "? This cannot be undone."))
+    if(count >= 3 && !flag)
     {
-        ShowSuccess("Patient removed successfully.");
-        
+        ShowError("Too Many Wrong attempts. Returning To Menu");
+        return 0;
+    } 
+
+    if (ShowConfirm("Remove Patient ID: " + to_string(id) + "? This cannot be undone."))
+    {        
         return id;
     }
     
@@ -2314,7 +2370,7 @@ void SFML_Linkage::ShowDoctor(Doctor* doctor, float& y)
     DrawText(doctor->GetSpecialization(), 380, y + 6, 15, accentColor);
     DrawText(doctor->GetPhoneNo(),        620, y + 6, 15, accentColor);
     DrawText(to_string(doctor->GetFee()),      820, y + 6, 15, accentColor);
-    y += 35;
+    y += 32;
 }
 
 void SFML_Linkage::ShowAllDoctor(Storage<Doctor>& doctors)
@@ -2341,7 +2397,6 @@ void SFML_Linkage::ShowAllDoctor(Storage<Doctor>& doctors)
         {
             ShowDoctor(doctors[i], y);  // just draws each row
             DrawDivider(y + 28);
-            y += 32;
         }
         // total count
         DrawText("Total Doctors: " + to_string(doctors.GetSize()), 60, y + 10, 16, successColor);
@@ -2479,6 +2534,18 @@ bool SFML_Linkage::ShowUnpaidBills(Storage<Bill>& bills)
     DrawText("Press any key to go back", 60, y + 35, 16, subTextColor);
 
     window.display();
+
+    bool done = false;
+    while (window.isOpen() && !done)
+    {
+        Event event;
+        while (window.pollEvent(event))
+        {
+            if (event.type == Event::Closed)             window.close();
+            if (event.type == Event::KeyPressed)         done = true;
+            if (event.type == Event::MouseButtonPressed) done = true;
+        }
+    }
 
    return found;
 }

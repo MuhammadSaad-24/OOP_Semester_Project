@@ -130,7 +130,7 @@ int Admin::SavePerscription(Doctor* doctor,const int& appID,MyString Medicines[]
     (*Perscriptions)[Perscriptions->GetSize()] = Pers;
     (*Perscriptions)++;
     
-    SortPerscriptionsDesending();
+    SortPerscriptionsAsending();
 
     return Pers->GetID();
 }
@@ -139,14 +139,14 @@ int Admin::SaveAppointment(Patient* patient,Doctor* doctor,TimeSlot& time,Day& d
 {
     Appointment* app = nullptr;
 
-    app = new Appointment(Appointments->GetMaxSize(),date,time,doctor,patient);
+    app = new Appointment(Appointments->GetMaxSize(),date,time,doctor,patient,"Pending");
     
     patient->Bookappointment(app);
     doctor->AddAppointment(app);
     (*Appointments)[Appointments->GetSize()] = app;
     (*Appointments)++;
     
-    SortAppointmentsAscending();
+    SortAppointmentsDescending();
 
     return app->GetID();
 }
@@ -207,15 +207,18 @@ int Admin::GetTotalSecurityBreaches() const
     return SecurityBreach->GetSize();
 }
 
-void Admin::SortAppointmentsAscending()
+void Admin::SortAppointmentsDescending()
 {
     for (int i = 1; i < Appointments->GetSize(); i++)
     {
-        Day key = (*Appointments)[i]->GetDate();
+        Day key1 = (*Appointments)[i]->GetDate();
+        TimeSlot key2 = (*Appointments)[i]->GetTime();
+
         Appointment* item = (*Appointments)[i];
 
         int j = i - 1;
-        while(j >= 0 && (*Appointments)[j]->GetDate() > key)
+        
+        while(j >= 0 && (((*Appointments)[j]->GetDate() == key1 && (*Appointments)[j]->GetTime() > key2) || (*Appointments)[j]->GetDate() > key1))
         {
             (*Appointments)[j + 1] = (*Appointments)[j];
             j--;
@@ -224,7 +227,7 @@ void Admin::SortAppointmentsAscending()
     }
 }
 
-void Admin::SortPerscriptionsDesending()
+void Admin::SortPerscriptionsAsending()
 {
     for (int i = 1; i < (*Perscriptions).GetSize(); i++)
     {
@@ -232,7 +235,7 @@ void Admin::SortPerscriptionsDesending()
         Perscription* item = (*Perscriptions)[i];
 
         int j = i - 1;
-        while(j >= 0 && !((*Perscriptions)[j]->GetDate() > key))
+        while(j >= 0 && ((*Perscriptions)[j]->GetDate() < key))
         {
             (*Perscriptions)[j + 1] = (*Perscriptions)[j];
             j--;
@@ -249,6 +252,7 @@ void Admin::Destroy()
         Instance = nullptr;
     }    
 }
+
 Admin::~Admin()
 {
     SecurityBreach = nullptr;

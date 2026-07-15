@@ -52,14 +52,14 @@ void Hospital::Destroy()
         Instance = nullptr;
 }
 
-void Hospital::LoadAppointment(const int Aid,const int& Did,const int& Pid,Day& date,TimeSlot& time,const string status)
+void Hospital::LoadAppointment(const int Aid,const int& Did,const int& Pid,Day& date,TimeSlot& time,const MyString status)
 {
     int dindex = Doctors.GetIndex(Did);
     int pindex = Patients.GetIndex(Pid);
 
-    Appointments[Appointments.GetSize()] = new Appointment(Aid,date,time,Doctors[dindex],Patients[pindex]); 
+    Appointments[Appointments.GetSize()] = new Appointment(Aid,date,time,Doctors[dindex],Patients[pindex],status); 
     Appointments++;
-    SortAppointmentsAscending();
+    SortAppointmentsDescending();
 }
 
 void Hospital::LoadPerscription(const int PersId,const int& Aid,const int& Did,const int& Pid,const Day& date,const MyString medicines[],const int& MedCount,const MyString& notes)
@@ -70,7 +70,7 @@ void Hospital::LoadPerscription(const int PersId,const int& Aid,const int& Did,c
 
     Perscriptions[Perscriptions.GetSize()] = new Perscription(PersId,Patients[pindex],Doctors[dindex],Appointments[aindex],date,medicines,MedCount,notes); 
     Perscriptions++;
-    SortPerscriptionsDesending();
+    SortPerscriptionsAsending();
 }
 
 void Hospital::LoadBills(const int BillId,const int& Aid,const int& Pid,const float& amount,const char* status,Day& date)
@@ -358,42 +358,48 @@ void Hospital::AdminMenu()
                 break;
 
             case 2:
-                Gui->ShowRemoveDoctor(admin, Doctors);
+                Gui->ShowAddPatient(Patients, admin);
                 break;
 
             case 3:
-                Gui->ShowAllPatient(Patients);
+                Gui->ShowRemoveDoctor(admin, Doctors);
                 break;
 
             case 4:
-                Gui->ShowAllDoctor(Doctors);
+                Gui->ShowAllPatient(Patients);
                 break;
 
             case 5:
-                Gui->ShowAllAppointments(Appointments);
+                Gui->ShowAllDoctor(Doctors);
                 break;
 
             case 6:
-                Gui->ShowUnpaidBills(Bills);
+                Gui->ShowAllAppointments(Appointments);
                 break;
 
             case 7:
-            {
-                int Pid = Gui->ShowDischargePatient(Patients);
-                admin->DischargePatient(Pid);
+                Gui->ShowUnpaidBills(Bills);
                 break;
-            }
 
             case 8:
-                Gui->ShowDailyReport(admin);
+            {
+                int Pid = Gui->ShowDischargePatient(Patients);
+                if(Pid)
+                {
+                    int Pindex = Patients.GetIndex(Pid);
+                    HospitalRecord.SaveDischargedRecord(Patients[Pindex]);
+                    admin->DischargePatient(Pid);
+                    Gui->ShowSuccess("Patient Removed Successfully");
+                }
                 break;
+            }
 
             case 9:
                 Gui->ShowSecurityLog(SecurityBreach);
                 break;
 
-            case 10:
-                Gui->ShowAddPatient(Patients, admin);
+            case 10:                
+                Gui->ShowDailyReport(admin);
                 break;
 
             case 11:
@@ -560,15 +566,17 @@ void Hospital::PatientMenu(Patient* patient)
     }while(choice != 8);
 }
 
-void Hospital::SortAppointmentsAscending()
+void Hospital::SortAppointmentsDescending()
 {
     for (int i = 1; i < Appointments.GetSize(); i++)
     {
         Day key = Appointments[i]->GetDate();
+        TimeSlot key1 = Appointments[i]->GetTime();
+
         Appointment* item = Appointments[i];
 
         int j = i - 1;
-        while(j >= 0 && Appointments[j]->GetDate() > key)
+        while(j >= 0 && ((Appointments[j]->GetTime() > key1 && Appointments[j]->GetDate() == key) || Appointments[j]->GetDate() > key))
         {
             Appointments[j + 1] = Appointments[j];
             j--;
@@ -577,7 +585,7 @@ void Hospital::SortAppointmentsAscending()
     }
 }
 
-void Hospital::SortPerscriptionsDesending()
+void Hospital::SortPerscriptionsAsending()
 {
     for (int i = 1; i < Perscriptions.GetSize(); i++)
     {

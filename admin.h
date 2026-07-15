@@ -51,8 +51,8 @@ public:
     void SetSecurityLog(Storage<SecurityLog>*);
     void SetDoctors(Storage<Doctor>*);
     void SetPatients(Storage<Patient>*);
-    void SortAppointmentsAscending();
-    void SortPerscriptionsDesending();
+    void SortAppointmentsDescending();
+    void SortPerscriptionsAsending();
     ~Admin();
 };
 

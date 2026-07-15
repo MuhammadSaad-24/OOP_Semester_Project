@@ -1,3 +1,2 @@
 1,Muhammad Saad,19,Male,03452178651,saad-24,23000
 2,Abdul Wahab,27,Male,03074130956,abdulwahab,100000
-3,Javeria Ghafoor,22,Female,03260320665,javeria,50000

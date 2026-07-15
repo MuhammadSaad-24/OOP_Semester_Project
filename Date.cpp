@@ -27,9 +27,6 @@ Day::Day(const Day& day)
     Date = day.Date;
     Month = day.Month;
     Year = day.Year;
-
-    cout << "Copy Constructor Called for Day ";
-    this->PrintDay();
 }
 
 void Day::SetDay(const int& date,const int& month,const int& year)
@@ -116,6 +113,26 @@ bool Day::operator>(const Day& other) const
     return 0;
     
 }
+
+bool Day::operator<(const Day& other) const
+{
+    if (Year < other.Year)
+    {
+        return 1;
+    }
+    else if (Year == other.Year && Month < other.Month)
+    {
+        return 1;
+    }
+    else if (Year == other.Year && Month == other.Month && Date < other.Date)
+    {
+        return 1;
+    }
+
+    return 0;
+    
+}
+
 MyString Day::GetString()
 {
     char buf[16];

@@ -25,7 +25,7 @@ class Appointment
     Patient* patient;
 
 public:
-    Appointment(const int&,const Day&,const TimeSlot&,Doctor*&, Patient*&);
+    Appointment(const int&,const Day&,const TimeSlot&,Doctor*&, Patient*&,const MyString&);
     MyString GetAppointmentStatus() const;
     void SetAppointmentStatus(const MyString&);
     void CancelAppointment();
