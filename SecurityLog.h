@@ -3,22 +3,23 @@
 
 #include"Template.h"
 #include"MyString.h"
-#include"Filehandler.h"
 #include"Time.h"
 #include"Date.h"
+
+#include<iostream>
+using namespace std;
 
 class SecurityLog
 {
 private:
     const int ID;
-    //Type* User;
-    int UserID;
+    const int UserID;
     MyString UserType;
-    TimeSlot Time;
-    Day date;
-    MyString Status;
+    TimeSlot BlockTime;
+    Day Blockdate;
+    MyString CurrentStatus;
 public:
-    SecurityLog(const int& id,const TimeSlot&,const Day&,const int& userID,const MyString& userType,const MyString& status);
+    SecurityLog(const int& id,const TimeSlot&,const Day&,const int&,const MyString& userType,const MyString& status);
     friend ostream& operator<<(ostream& out,const SecurityLog& log);   
     int GetID() const;
     int GetLogID() const;
@@ -27,4 +28,6 @@ public:
     Day GetDate() const;
     MyString GetStatus() const;
 };
+
+
 #endif

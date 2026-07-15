@@ -10,9 +10,9 @@ using namespace std;
 int main()
 {
     SFML_Linkage* gui = SFML_Linkage::GetInstance();
-    Hospital hospital(*gui);
-    hospital.LoadAllFiles();
-    hospital.Login();
+    Hospital* hospital = Hospital::Construct(*gui);
+    hospital->Login();
     gui->Destroy();
+    hospital->Destroy();
     return 0;
 }

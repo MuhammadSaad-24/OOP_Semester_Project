@@ -39,7 +39,7 @@ int Filehandler::GetInteger(const char* line,int& start)
 
     for (start; line[start] != ',' && line[start] != '\n' && line[start] != '\0'; start++)
     {
-        int num;
+        int num = 0;
         num = line[start] - '0';
 
         ExtractedInteger = ExtractedInteger * 10 + num; 
@@ -54,9 +54,9 @@ float Filehandler::GetFloat(const char* line, int& start)
 {
     float ExtractedFloat = 0;
 
-    for (; line[start] != '\n' && line[start] != '.'&& line[start] != '\0';start++)
+    for (; line[start] != '\n' && line[start] != '.'&& line[start] != '\0' && line[start] != ',';start++)
     {
-        int num;
+        int num = 0;
         num = line[start] - '0';
 
         ExtractedFloat = ExtractedFloat * 10 + num;
@@ -87,7 +87,7 @@ Day Filehandler::GetDay(const char* line,int& start)
     int day = 0,month = 0,year = 0;
     for (; line[start] != '/';start++)
     {
-        int num;
+        int num = 0;
         num = line[start] - '0';
 
         day = day * 10 + num;
@@ -96,16 +96,16 @@ Day Filehandler::GetDay(const char* line,int& start)
         start++;
     for (; line[start] != '/';start++)
     {
-        int num;
+        int num = 0;
         num = line[start] - '0';
 
         month = month * 10 + num;
     }
     if(line[start] == '/')
         start++;
-    for (; line[start] != ',' && line[start] != '\0' && line[start] != ' ';start++)
+    for (; line[start] != ',' && line[start] != '\0' && line[start] != ' ' && line[start] != '\n';start++)
     {
-        int num;
+        int num = 0;
         num = line[start] - '0';
 
         year = year * 10 + num;
@@ -148,21 +148,18 @@ TimeSlot Filehandler::GetTime(const char* line,int& start)
     return time;
 }
 
-void Filehandler::LoadPatientRecord(Storage<Patient*>& patient)
+
+void Filehandler::LoadPatientRecord(Storage<Patient>& patient)
 {
-    ifstream file("patient.txt");
+    file.open("patient.txt",ios::in);
     
-    if(!file.is_open())
+    if(!Validator::ValidateFile(file))
         throw Filenotfound("patient.txt");
+
     
     char line[200];
     int start = 0;
-    
-    file.getline(line,200);
-    
-    int count = GetInteger(line,start);
-    Storage<Patient>::SetCount(count);
-    
+
     for (int i = 0; file.getline(line,200); i++)
     {
         int id = 0,age = 0;
@@ -181,39 +178,32 @@ void Filehandler::LoadPatientRecord(Storage<Patient*>& patient)
         balance = GetFloat(line,start);
 
         patient[i] = new Patient(id,fname,lname,age,gender,phoneNo,password,balance);
-        //patient.IncreaseCount();
-        patient.IncrimentSize();
+        patient++;
     }
     file.close();
 }
 
-void Filehandler::SavePatientRecord(Storage<Patient*>& Patients)
+void Filehandler::SavePatientRecord(Storage<Patient>& Patients)
 {
-    ofstream file("patient.txt");
+    file.open("patient.txt",ios::out);
 
-    if(!file.is_open())
-    {
+    if(!Validator::ValidateFile(file))
         throw Filenotfound("patient.txt");
-    }
     
     file << Patients; 
+
     file.close();  
 }
 
-void Filehandler::LoadDoctorRecord(Storage<Doctor*>& doctors)
+void Filehandler::LoadDoctorRecord(Storage<Doctor>& doctors)
 {
-    ifstream file("doctor.txt");
+    file.open("doctor.txt",ios::in);
     
-    if(!file.is_open())
+    if(!Validator::ValidateFile(file))
         throw Filenotfound("doctor.txt");
     
     char line[200];    
     int start = 0;
-    
-    file.getline(line,200);
-    
-    int count = GetInteger(line,start);
-    Storage<Doctor*>::SetCount(count);
     
     for (int i = 0; file.getline(line,200); i++)
     {
@@ -234,18 +224,17 @@ void Filehandler::LoadDoctorRecord(Storage<Doctor*>& doctors)
         fees = GetFloat(line,start);
     
         doctors[i] = new Doctor(id,fname,lname,age,gender,phoneNo,password,specialization,fees);
-            //patient.IncreaseCount();
-        doctors.IncrimentSize();
+        doctors++;
         
     }
     file.close();
 }
 
-void Filehandler::SaveDoctorsRecord(Storage<Doctor*>& Doctors)
+void Filehandler::SaveDoctorsRecord(Storage<Doctor>& Doctors)
 {
-    ofstream file("doctor.txt");
+    file.open("doctor.txt",ios::out);
 
-    if(!file.is_open())
+    if(!Validator::ValidateFile(file))
     {
         throw Filenotfound("doctor.txt");
     }
@@ -257,9 +246,9 @@ void Filehandler::SaveDoctorsRecord(Storage<Doctor*>& Doctors)
 
 void Filehandler::LoadAdminRecord(Admin*& admin)
 {
-    ifstream file("admin.txt");
+    file.open("admin.txt",ios::in);
     
-    if(!file.is_open())
+    if(!Validator::ValidateFile(file))
         throw Filenotfound("admin.txt");
     
     //cin.ignore();
@@ -286,31 +275,28 @@ void Filehandler::LoadAdminRecord(Admin*& admin)
 
 void Filehandler::SaveAdminRecord(Admin*& admin)
 {
-    ofstream file("admin.txt");
-
-    if(!file.is_open())
+    file.open("admin.txt",ios::out);
+    
+    if(!Validator::ValidateFile(file))
     {
         throw Filenotfound("admin.txt");
     }
 
     file << *admin;
+
     file.close();
 
 }
 
 void Filehandler::LoadPerscriptions(Hospital* hospital)
 {
-    ifstream file("perscription.txt");
+    file.open("perscription.txt",ios::in);
     
-    if(!file.is_open())
+    if(!Validator::ValidateFile(file))
         throw Filenotfound("perscription.txt");
     
     char line[200];    
     int start = 0;
-    
-    file.getline(line,200);
-    int count = GetInteger(line,start);
-    Storage<Perscription*>::SetCount(count);
 
     for (int i = 0; file.getline(line,200); i++)
     {
@@ -319,20 +305,24 @@ void Filehandler::LoadPerscriptions(Hospital* hospital)
         //char line[200];
         char notes[100];
         MyString medicines[10];
-        char Medicines[10][200];   
+        char Medicine[200];   
         Persid = GetInteger(line,start);
         Aid = GetInteger(line,start);
-        Did = GetInteger(line,start);
         Pid = GetInteger(line,start);
+        Did = GetInteger(line,start);
         Day Date = GetDay(line,start);
 
+        int MedCount = 0;
+        
         for (int i = 0; line[start - 1] != ',' || i == 0;)
         {
-            GetSentence(line,Medicines[i],start);
+            GetSentence(line,Medicine,start);
+
             if(line[start] == ';' || line[start - 1] == ',')
             {
-                medicines[i] = Medicines[i];
+                medicines[i] = Medicine;
                 i++;
+                MedCount++;
             }
             if(line[start] == ';')
                 start++;
@@ -340,18 +330,19 @@ void Filehandler::LoadPerscriptions(Hospital* hospital)
         }
 
         GetSentence(line,notes,start);
-        hospital->LoadPerscription(Persid,Aid,Did,Pid,Date,medicines,notes);
+        
+        hospital->LoadPerscription(Persid,Aid,Did,Pid,Date,medicines,MedCount,notes);
         
     }
     file.close();
      
 }
 
-void Filehandler::SavePerscriptions(Storage<Perscription*>& Perscriptions)
+void Filehandler::SavePerscriptions(Storage<Perscription>& Perscriptions)
 {
-    ofstream file("perscription.txt");
+    file.open("perscription.txt",ios::out);
 
-    if(!file.is_open())
+    if(!Validator::ValidateFile(file))
     {
         throw Filenotfound("perscription.txt");
     }
@@ -363,24 +354,19 @@ void Filehandler::SavePerscriptions(Storage<Perscription*>& Perscriptions)
 
 void Filehandler::LoadBills(Hospital* hospital)
 {
-    ifstream file("bill.txt");
+    file.open("bill.txt",ios::in);
     
-    if(!file.is_open())
+    if(!Validator::ValidateFile(file))
         throw Filenotfound("bill.txt");
     
     char line[200];    
     int start = 0;
-    
-    file.getline(line,200);
-    
-    int count = GetInteger(line,start);
-    Storage<Bill*>::SetCount(count);
-    //cin.ignore();
+
     for (int i = 0; file.getline(line,200); i++)
     {
         int Aid = 0,Pid = 0,bid = 0;
         start = 0;
-        float amount;
+        float amount = 0;
         char status[15];
         //char line[200];
         bid = GetInteger(line,start);
@@ -393,43 +379,42 @@ void Filehandler::LoadBills(Hospital* hospital)
         hospital->LoadBills(bid,Aid,Pid,amount,status,Date);
         
     }
+
     file.close();
      
 }
-void Filehandler::SaveBills(Storage<Bill*>& Bills)
-{
-    ofstream file("bill.txt");
 
-    if(!file.is_open())
+void Filehandler::SaveBills(Storage<Bill>& Bills)
+{
+    file.open("bill.txt",ios::out);
+
+    if(!Validator::ValidateFile(file))
     {
         throw Filenotfound("bill.txt");
     }
     
     file << Bills;
+
     file.close();
 
 }
 
 void Filehandler::LoadAppointments(Hospital* hospital)
 {
-    ifstream file("appointment.txt");
+    file.open("appointment.txt",ios::in);
 
-    if(!file.is_open())
+    if(!Validator::ValidateFile(file))
         throw Filenotfound("appointment.txt");
     
     char line[200];    
     int start = 0;
-    file.getline(line,200);
-    
-    int count = GetInteger(line,start);
-    Storage<Appointment*>::SetCount(count);
-    //cin.ignore();
 
     for (int i = 0; file.getline(line,200); i++)
     {
         int Aid = 0,Pid = 0,Did = 0;
         start = 0;
         char status[15];
+
             //char line[200];
         Aid = GetInteger(line,start);
         Pid = GetInteger(line,start);
@@ -438,41 +423,38 @@ void Filehandler::LoadAppointments(Hospital* hospital)
         TimeSlot time = GetTime(line,start);
         GetWord(line,status,start);
     
-        hospital->LoadAppointment(Did,Pid,Date,time,status,Aid);
+        hospital->LoadAppointment(Aid,Did,Pid,Date,time,status);
             
     }
     file.close();
 
 }
 
-void Filehandler::SaveAppointments(Storage<Appointment*>& Appointments)
+void Filehandler::SaveAppointments(Storage<Appointment>& Appointments)
 {
-    ofstream file("appointment.txt");
+    file.open("appointment.txt",ios::out);
 
-    if(!file.is_open())
+    if(!Validator::ValidateFile(file))
     {
         throw Filenotfound("appointment.txt");
     }
     
     file << Appointments;
+
     file.close();
 
 }
 
 void Filehandler::LoadSecurityLog(Hospital* hospital)
 {
-    ifstream file("securitylog.txt");
+    file.open("securitylog.txt",ios::in);
 
-    if(!file.is_open())
+    if(!Validator::ValidateFile(file))
         throw Filenotfound("securitylog.txt");
     
     char line[200];    
     int start = 0;
-    file.getline(line,200);
-    
-    int count = GetInteger(line,start);
-    Storage<SecurityLog*>::SetCount(count);
-    //cin.ignore();
+
     for (int i = 0; file.getline(line,200); i++)
     {
         int id = 0,userID = 0;
@@ -491,11 +473,11 @@ void Filehandler::LoadSecurityLog(Hospital* hospital)
 
 }
 
-void Filehandler::SaveSecurityLog(Storage<SecurityLog*>& SecurityBreach)
+void Filehandler::SaveSecurityLog(Storage<SecurityLog>& SecurityBreach)
 {
-    ofstream file("securitylog.txt");
+    file.open("securitylog.txt",ios::out);
 
-    if(!file.is_open())
+    if(!Validator::ValidateFile(file))
     {
         throw Filenotfound("securitylog.txt");
     }
@@ -504,15 +486,17 @@ void Filehandler::SaveSecurityLog(Storage<SecurityLog*>& SecurityBreach)
     file.close();
 
 }
+
 void Filehandler::SaveDischargedRecord(Patient* patient)
 {
-    ofstream presFile("discharged.txt", ios::app);
+    file.open("discharged.txt",ios::app);
 
     
-    if(!presFile.is_open())
+    if(!Validator::ValidateFile(file))
         throw Filenotfound("discharged.txt");
     
-    presFile << *patient;
-    presFile.close();
+    file << *patient;
+
+    file.close();
 
 }

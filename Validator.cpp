@@ -1,9 +1,7 @@
-#include<iostream>
 #include"Validator.h"
 
-using namespace std;
 
-bool Validator::ValidateToLowerString(const char* input,const char* orignal)
+bool Validator::ValidateToLowerString(const MyString& input,const MyString& orignal)
 {
     int i = 0,j = 0;
     while(input[i] != '\0') i++;
@@ -31,7 +29,7 @@ bool Validator::ValidateToLowerString(const char* input,const char* orignal)
     return 1;
 }
 
-bool Validator::ValidatePassword(const string userinput)
+bool Validator::ValidatePassword(const MyString userinput)
 {
     int usersize = 0;
     
@@ -53,7 +51,7 @@ bool Validator::ValidatePassword(const string userinput)
         return 0;
 }
 
-bool Validator::ValidateContact(const string userinput)
+bool Validator::ValidateContact(const MyString userinput)
 {
     int usersize = 0;
     
@@ -80,9 +78,9 @@ bool Validator::ValidateContact(const string userinput)
         return 0;
 }
 
-bool Validator::ValidateDate(const int& dat,const int& mon,const int& year)
+bool Validator::ValidateDate(const Day& day)
 {
-    if (dat < 1 || dat > 30 || mon < 1 || mon > 12 || year < 2026)
+    if (day.GetDate() < 1 || day.GetDate() > 30 || day.GetMonth() < 1 || day.GetMonth() > 12 || day.GetYear() < 2026)
         return 0;
     else
         return 1;
@@ -90,7 +88,31 @@ bool Validator::ValidateDate(const int& dat,const int& mon,const int& year)
 
 bool Validator::ValidateTime(const int& hour,const int& min)
 {
-    if (hour < 9 || hour > 16 || min != 0)
+    if (hour < 0 || hour > 24 || min < 0 || min > 60)
+        return 0;
+    else
+        return 1;
+}
+
+bool Validator::ValidateAppointemntTime(const int& hour,const int& min)
+{
+    if (hour < 9 || hour > 16 || min < 0 || min > 60)
+        return 0;
+    else
+        return 1;
+}
+
+bool Validator::ValidateFile(const fstream& filename)
+{
+    if(!filename.is_open())
+        return 0;
+    else 
+        return 1;
+}
+
+bool Validator::ValidateFont(Font& fontfile)
+{
+    if(!fontfile.loadFromFile("DejaVuSans.ttf"))
         return 0;
     else
         return 1;

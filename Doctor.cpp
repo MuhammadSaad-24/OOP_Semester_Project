@@ -25,6 +25,11 @@ MyString Doctor::GetSpecialization() const
 {
     return Specialization;
 }
+
+void Doctor::SetPassword(const MyString& pass)
+{
+    Password = pass;
+}
 int Doctor::GetFee() const
 {
     return fees;
@@ -33,6 +38,7 @@ void Doctor::SetFee(const float& nfee)
 {
     fees = nfee;
 }
+
 void Doctor::Display() const
 {
     cout << "Doctor's ID : "<< ID << endl;
@@ -41,10 +47,37 @@ void Doctor::Display() const
     cout << "Specialization : "<< Specialization << endl;
     cout << "Fee " << fees << endl;
 }
+
+Storage<Appointment>* Doctor::GetMyAppointments()
+{
+    return &appointments;
+}
+
+Appointment* Doctor::GetAppointmentByID(const int& ID) const
+{
+    int Aindex = appointments.GetIndex(ID);
+
+    return appointments[Aindex];
+}
+
+Perscription* Doctor::GetPerscriptionByID(const int& ID) const
+{
+    int Pindex = prescriptions.GetIndex(ID);
+
+    return prescriptions[Pindex];
+}
+
+void Doctor::ChekAppointmentByID(const int& ID)
+{
+    if(!Validator::ValidateIDinData(ID,appointments))
+        throw Invalidinput("Appointment Does Not Exist");
+    
+}
+
 bool Doctor::AddAppointment(Appointment* app)
 {   
     appointments[appointments.GetSize()] = app;
-    appointments.IncrimentSize();
+    appointments++;
     return 1; 
 }
 
@@ -59,7 +92,7 @@ bool Doctor::CheckPendingAppointments()
 {
     for (int i = 0; i < appointments.GetSize(); i++)
     {
-        if(Validator::ValidateToLowerString("pending",appointments[i]->GetAppointmentStatus().GetString()))
+        if(Validator::ValidateToLowerString("pending",appointments[i]->GetAppointmentStatus()))
             return 1;
     }
     
@@ -69,7 +102,7 @@ bool Doctor::CheckPendingAppointments()
 bool Doctor::WritePerscription(Perscription* p)
 {
     prescriptions[prescriptions.GetSize()] = p;
-    prescriptions.IncrimentSize();
+    prescriptions++;
     return 1;
 }
 
@@ -85,7 +118,8 @@ bool Doctor::operator==(const Doctor& other) const
 
 Doctor::~Doctor()
 {
-
+    prescriptions.RemoveAll();
+    appointments.RemoveAll();
 }
 
 void Doctor::RemoveAppointmentofPatient(const Patient* patient)
@@ -115,7 +149,7 @@ void Doctor::RemovePerscriptionofPatient(const Patient* patient)
     
 }
 
-bool Doctor::IsSlotBooked(const TimeSlot& slot, const Day& day) const
+bool Doctor::IsSlotBooked(const TimeSlot& slot, const Day& day)
 {
     for (int i = 0; i < appointments.GetSize(); i++)
     {
@@ -131,15 +165,14 @@ bool Doctor::IsSlotBooked(const TimeSlot& slot, const Day& day) const
     return 0;
 }
 
-Storage<TimeSlot*>* Doctor::GetAvailableSlotsofDay(const Day& date)
+Storage<TimeSlot>* Doctor::GetAvailableSlotsofDay(const Day& date)
 {
-    Storage<TimeSlot*>* AvailableSlots = new Storage<TimeSlot*>;
+    Storage<TimeSlot>* AvailableSlots = new Storage<TimeSlot>;
     
     for (int i = 0; i < 8; i++)
     {
         (*AvailableSlots)[i] = new TimeSlot(i + 9,00);
-        AvailableSlots->IncrimentSize();
-        Storage<TimeSlot>::IncreaseCount();
+        (*AvailableSlots)++;
     }
 
     for (int i = 0; i < 8; i++)

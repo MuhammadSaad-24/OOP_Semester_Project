@@ -58,6 +58,10 @@ MyString Person::GetGender() const
 {
     return Gender;
 }
+MyString Person::GetPassword() const
+{
+    return Password;
+}
 void Person::SetGender(const MyString& gender)
 {
     Gender = gender;
@@ -69,5 +73,5 @@ int Person::GetAge() const
 
 Person::~Person()
 {
-    
+    cout << "Person Deleted with ID : " << ID;
 }

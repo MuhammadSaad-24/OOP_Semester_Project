@@ -1,14 +1,17 @@
 #ifndef HOSPITALEXCEPTION_H
 #define HOSPITALEXCEPTION_H
 
+
+#include"MyString.h"
+
 class Hospitalexception
 {
 protected:
-    char Message[200];
+    MyString Message;
 public:
     Hospitalexception();
-    Hospitalexception(const char*);
-    virtual const char* what() const;
+    Hospitalexception(const MyString);
+    virtual const MyString what() const;
 };
 
 #endif

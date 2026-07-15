@@ -56,6 +56,12 @@ Appointment* Bill::GetAppointment()
 
 ostream& operator<<(ostream& out,const Bill& bill)
 {
-    out << bill.BillID << ',' << bill.patient->GetID() << ',' << bill.appointment->GetID() << ',' << bill.Amount << ',' << bill.Date << ',' << bill.PaymentStatus << endl;
+    out << bill.BillID << ',' << bill.patient->GetID() << ',' << bill.appointment->GetID() << ',' << bill.Amount << ',' << bill.PaymentStatus << ',' << bill.Date << endl;
     return out;
+}
+
+Bill::~Bill()
+{
+    patient = nullptr;
+    appointment = nullptr;
 }

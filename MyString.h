@@ -15,6 +15,7 @@ public:
     MyString(char*&&);
     MyString(const MyString&);
     MyString(string&&);
+    MyString(string&);
     int GetSize() const;
     static int MyStrlen(const char* str);
     char* GetString() const;

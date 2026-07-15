@@ -27,6 +27,7 @@ public:
     Patient* GetPatient();
     Appointment* GetAppointment();
     friend ostream& operator<<(ostream&,const Bill&);
+    ~Bill();
 };
 
 #endif

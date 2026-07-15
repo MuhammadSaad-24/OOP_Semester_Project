@@ -23,10 +23,9 @@ class Appointment
     TimeSlot time;
     MyString AppointmentStatus;
     Patient* patient;
-    //Bill bill;
+
 public:
     Appointment(const int&,const Day&,const TimeSlot&,Doctor*&, Patient*&);
-    bool operator==(const Appointment* other) const;
     MyString GetAppointmentStatus() const;
     void SetAppointmentStatus(const MyString&);
     void CancelAppointment();
@@ -37,9 +36,11 @@ public:
     void DisplayAppointment() const;
     Doctor* GetDoctor();
     Patient* GetPatient();
-    bool operator==(const Appointment& other);
+    bool operator==(const Appointment* other) const;
+    bool operator==(const Appointment& other) const;
     bool CompareDID(Doctor* object);
     bool ComparePID(Patient* object);
+    ~Appointment();
 };
 
 #endif 

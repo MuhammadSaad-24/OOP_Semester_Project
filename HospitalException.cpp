@@ -3,17 +3,12 @@
 
 using namespace std;
 
-Hospitalexception::Hospitalexception(const char* message)
+Hospitalexception::Hospitalexception(const MyString message)
 {
-    int count = 0;  
-    while ( message[count] != '\0')
-    {
-        Message[count] = message[count];
-        count++;
-    }
-    Message[count] = '\0';
+    Message = message;
 }
-const char* Hospitalexception::what() const
+
+const MyString Hospitalexception::what() const
 {
     return Message;
 }

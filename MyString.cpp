@@ -69,6 +69,18 @@ MyString::MyString(string&& other)
     Data[size] = '\0';
 }
 
+MyString::MyString(string& other)
+{
+    int length = other.length();
+    Data = new char[length + 1];
+
+    for ( size = 0; size < length; size++)
+    {
+        Data[size] = other[size];
+    }
+    
+    Data[size] = '\0';
+}
 int MyString::GetSize() const
 {
     return size;
@@ -436,5 +448,8 @@ char* MyString::GetString() const
 MyString::~MyString()
 {
     if(Data != nullptr)
+    {
         delete[] Data;
+        Data = nullptr;
+    }
 }

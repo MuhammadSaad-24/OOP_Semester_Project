@@ -8,6 +8,7 @@ class Insufficientfunds:public Hospitalexception
 {
 public:
     Insufficientfunds(const float&,const float&);
+    const MyString what() const; 
 };
 
 #endif

@@ -3,7 +3,12 @@
 
 using namespace std;
 
-Invalidinput::Invalidinput(const char* message) : Hospitalexception(message)
+Invalidinput::Invalidinput(const MyString message) : Hospitalexception(message)
 {
     
+}
+
+const MyString Invalidinput::what() const
+{
+    return Message;
 }

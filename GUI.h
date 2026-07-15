@@ -7,12 +7,15 @@
 #include"Patient.h"
 #include"perscription.h"
 #include"SecurityLog.h"
+#include"FileNotFound.h"
+#include"admin.h"
 
 using namespace sf;
 using namespace std;
 
 class Hospital;
 class SecurityLog;
+class Admin;
 
 class SFML_Linkage
 {
@@ -60,7 +63,8 @@ public:
     void DrawDivider(float y);
     void DrawStatusBadge(const string& status, float x, float y);
     void DrawInfoBox(const string& label, const string& value, float x, float y);
-
+    // GetColors
+    Color GetAccentColor();
     // input
     string GetTextInput(const string& prompt, float x, float y, bool isPassword = false);
     int    GetIntInput(const string& prompt, float x, float y);
@@ -75,42 +79,45 @@ public:
     void ShowSuccess(const string& msg);
     void ShowError(const string& msg);
     bool ShowConfirm(const string& msg);
-
     // patient menus
     int ShowPatientMenu(Patient* p);
-    bool ShowBookAppointment(Patient* p,Storage<Doctor*>& doctors,Appointment*& app);
-    void ShowAvailableSlotsofDay(Storage<TimeSlot*>*,float& y);
-    void ShowCancelAppointment(Patient* p,Storage<Appointment*>& appointments);
-    void ShowMyAppointments(Patient* p,Storage<Appointment*>& appointments);
-    void ShowMyBills(class Patient* p,Storage<Bill*>& bills);
-    void ShowPayBill(class Patient* p,Storage<Bill*>& bills);
-    void ShowTopUp(class Patient* p);
-    bool ShowPatientsPendingAppointments(Storage<Appointment*>& appointments);
+    void ShowPatientInfoBar(Patient* p);
+    Day ShowGettingDay();
+    bool ShowBookAppointment(Patient* p,Doctor* doctors,TimeSlot& time,Day& date);
+    TimeSlot ShowAvailableSlotsofDay(Storage<TimeSlot>* availableSlots, const MyString& doctorName, Day& date);
+    void ShowCancelAppointment(Patient* p);
+    void ShowMyAppointments(Patient* p);
+    void ShowMyBills( Patient* p);
+    void ShowPayBill( Patient* p);
+    void ShowMyMedicalHistory(Patient* p);
+    void ShowTopUp(Patient* p);
+    bool ShowPatientsPendingAppointments(Storage<Appointment>*);
     // doctor menus
-    int ShowDoctorMenu(class Doctor* d);
-    void ShowTodayAppointments(Doctor* d, Storage<Appointment*>& appointments);
-    void ShowMarkComplete(Doctor* d, Storage<Appointment*>& appointments);
-    void ShowMarkNoShow(class Doctor* d,Storage<Appointment*>& appointments);
-    void ShowWritePrescription(Hospital* h,class Doctor* d,Storage<Appointment*>& appointments);
+    int ShowDoctorMenu( Doctor* d);
+    void ShowDoctorInfoBar(Doctor* d);
+    void ShowTodayAppointments(Doctor* d);
+    void ShowMarkComplete(Doctor* d);
+    void ShowMarkNoShow(Doctor* d);
+    void ShowWritePrescription(Admin* admin, Doctor* d);
     void ShowDoctor(Doctor* d);
-    bool ShowDoctorsBySpecialization(Storage<Doctor*>& doctors, const string& specialization);
-    void ShowPatientMedicalHistory(Storage<Perscription*>& prescriptions,Storage<Patient*>& patients);
+    bool ShowDoctorsBySpecialization(Storage<Doctor>& doctors, const MyString& specialization,float& y);
+    void ShowPatientMedicalHistory(Doctor* d,Storage<Patient>& patients);
 
     // admin menus
-    int ShowAdminMenu(class Admin* a);
-    bool ShowAddDoctor(Storage<Doctor*>& doctors, Admin* a);
-    bool ShowAddPatient(Storage<Patient*>& patients, Admin* a);
-    bool ShowDischargePatient(Admin*,Storage<Patient*>&);    
-    void ShowRemoveDoctor(Admin*,Storage<Doctor*>&);
+    int ShowAdminMenu( Admin* a);
+    bool ShowAddDoctor(Storage<Doctor>& doctors, Admin* a);
+    bool ShowAddPatient(Storage<Patient>& patients, Admin* a);
+    int ShowDischargePatient(Storage<Patient>&);    
+    void ShowRemoveDoctor(Admin*,Storage<Doctor>&);
     void ShowPatient (Patient*,float& y);
     void ShowDoctor (Doctor*, float& y);
     void ShowAppointment(Appointment*, float& y);
     void ShowBill(Bill*, float& y);
-    void ShowAllPatient(Storage<Patient*>& patients);
-    void ShowAllDoctor(Storage<Doctor*>& doctors);
-    void ShowAllAppointments(Storage<Appointment*>& appointments);
-    void ShowUnpaidBills(Storage<Bill*>& bills);
-    void ShowSecurityLog(Storage<SecurityLog*>& );
+    void ShowAllPatient(Storage<Patient>& patients);
+    void ShowAllDoctor(Storage<Doctor>& doctors);
+    void ShowAllAppointments(Storage<Appointment>& appointments);
+    bool ShowUnpaidBills(Storage<Bill>& bills);
+    void ShowSecurityLog(Storage<SecurityLog>& );
     void ShowDailyReport(class Admin* a);
 };
 

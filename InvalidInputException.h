@@ -6,7 +6,8 @@
 class Invalidinput : public Hospitalexception
 {
 public:
-    Invalidinput(const char*);    
+    Invalidinput(const MyString);
+    const MyString what() const;    
 };
 
 #endif

@@ -1,19 +1,28 @@
 #ifndef VALIDATOR
 #define VALIDATOR
 
+#include<SFML/Graphics.hpp>
 #include"HospitalException.h"
 #include"InvalidInputException.h"
+#include"Date.h"
 #include"Template.h"
+#include"MyString.h"
+
+#include<iostream>
+#include<fstream>
+using namespace std;
+using namespace sf;
 
 class Validator
 {
 public:
+
     template <typename Type>
-    static bool ValidateIDinData(const int& id,const Storage<Type*>& origin)
+    static bool ValidateIDinData(const int& id,const Storage<Type>& data)
     {
-        for (int i = 0; i < origin.GetSize(); i++)
+        for (int i = 0; i < data.GetSize(); i++)
         {
-            if (id == origin[i]->GetID())
+            if (id == data[i]->GetID())
             {
                 return 1;
             }
@@ -21,6 +30,7 @@ public:
 
         return 0;
     }
+
     template <typename Type>
     static bool ValidatePositiveNumber(const Type& number)
     {
@@ -29,12 +39,15 @@ public:
         else
             return 0;
     }
-    static bool ValidateFile(const char*);
-    static bool ValidateDate(const int&,const int&,const int&);
+
+    static bool ValidateFile(const fstream&);
+    static bool ValidateFont(Font&);
+    static bool ValidateDate(const Day&);
     static bool ValidateTime(const int&,const int&);
-    static bool ValidatePassword(const string);
-    static bool ValidateContact(const string);
-    static bool ValidateToLowerString(const char* specialization,const char* DocSpecialization);
+    static bool ValidateAppointemntTime(const int& ,const int&);
+    static bool ValidatePassword(const MyString);
+    static bool ValidateContact(const MyString);
+    static bool ValidateToLowerString(const MyString& specialization,const MyString& DocSpecialization);
 };
 
 #endif  

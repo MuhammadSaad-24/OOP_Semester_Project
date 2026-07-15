@@ -1,20 +1,14 @@
 #include"SecurityLog.h"
-#include<iostream>
-using namespace std;
 
-//template <typename Type>
-
-SecurityLog::SecurityLog(const int& id,const TimeSlot& time,const Day& date,const int& userID,const MyString& userType,const MyString& status):ID(id),Time(time),date(date)
+SecurityLog::SecurityLog(const int& id,const TimeSlot& time,const Day& date,const int& user,const MyString& userType,const MyString& status):ID(id),BlockTime(time),Blockdate(date),UserID(user)
 {
-    UserID = userID;
     UserType = userType;
-    Status = status;
-    
+    CurrentStatus = status;   
 }
 
 ostream& operator<<(ostream& out,const SecurityLog& log)
 {
-    out << log.ID << ',' << log.Time << ',' << log.date << ',' << log.UserID << ',' << log.UserType << ',' << log.Status << endl;
+    out << log.ID << ','  << log.Blockdate << ',' << log.BlockTime << ',' << log.UserType <<',' << log.UserID <<  ',' << log.CurrentStatus << endl;
 
     return out;
 }
@@ -31,7 +25,7 @@ MyString SecurityLog::GetUserType() const
 
 Day SecurityLog::GetDate() const
 {
-    return date;
+    return Blockdate;
 }
 
 int SecurityLog::GetLogID() const
@@ -41,10 +35,11 @@ int SecurityLog::GetLogID() const
 
 TimeSlot SecurityLog::GetTime() const
 {
-    return Time;
+    return BlockTime;
 }
 
 MyString SecurityLog::GetStatus() const
 {
-    return Status;
+    return CurrentStatus;
 }
+

@@ -9,6 +9,7 @@ Appointment::Appointment(const int& id,const Day& d,const TimeSlot& t, Doctor*& 
     patient = pat;
     AppointmentStatus = move(MyString("Pending"));
 }
+
 MyString Appointment::GetAppointmentStatus() const
 {
     return AppointmentStatus;
@@ -40,12 +41,13 @@ ostream& operator<<(ostream& out,const Appointment& appointment)
     
     return out;
 } 
+
 void Appointment::CancelAppointment()
 {
     SetAppointmentStatus("Cancelled");
-    patient->operator+=(doctor->GetFee());
-}
 
+    *patient += doctor->GetFee();
+}
 
 bool Appointment::CompareDID(Doctor* obj)
 {
@@ -55,6 +57,11 @@ bool Appointment::CompareDID(Doctor* obj)
     }
 
     return false;
+}
+
+bool Appointment::operator==(const Appointment& other) const
+{
+    return ID == other.ID;
 }
 
 bool Appointment::operator==(const Appointment* other) const
@@ -85,4 +92,10 @@ bool Appointment::ComparePID(Patient* obj)
 int Appointment::GetID() const
 {
     return ID;
+}
+
+Appointment::~Appointment()
+{
+    doctor = nullptr;
+    patient = nullptr;
 }

@@ -11,6 +11,7 @@ class SlotUnavailable : public Hospitalexception
 
 public:
     SlotUnavailable(const TimeSlot,const Day);
+    const MyString what() const;
 };
 
 #endif

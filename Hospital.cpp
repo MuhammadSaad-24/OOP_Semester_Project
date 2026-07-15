@@ -2,48 +2,75 @@
 #include<iostream>
 using namespace std;
 
+int Hospital::count = 0;
+Hospital* Hospital::Instance = nullptr;
+
 Hospital::Hospital(SFML_Linkage& G)
 {
     Gui = &G;
-}
-void Hospital::LoadAllFiles()
-{
+    
     try
     {
-       
-        Filehandler files;
-        files.LoadPatientRecord(Patients);
-        files.LoadDoctorRecord(Doctors);
-        files.LoadAdminRecord(admin);
-        files.LoadAppointments(this);
-        files.LoadPerscriptions(this);
-        files.LoadBills(this);
-        files.LoadSecurityLog(this);
+        HospitalRecord.LoadAdminRecord(admin);
+        HospitalRecord.LoadPatientRecord(Patients);
+        HospitalRecord.LoadDoctorRecord(Doctors);
+        HospitalRecord.LoadAppointments(this);
+        HospitalRecord.LoadPerscriptions(this);
+        HospitalRecord.LoadBills(this);
+        LoadDoctor();
+        LoadPatient();
+        HospitalRecord.LoadSecurityLog(this);
+        //Setting admin Record
+        admin->SetAppointments(&Appointments);
+        admin->SetBills(&Bills);
+        admin->SetDoctors(&Doctors);
+        admin->SetPatients(&Patients);
+        admin->SetPerscriptions(&Perscriptions);
+        admin->SetSecurityLog(&SecurityBreach);
+
     }
     catch(Hospitalexception& a)
     {
         Gui->ShowError(a.what());
     }
 }
-void Hospital::LoadAppointment(const int& Did,const int& Pid,Day& date,TimeSlot& time,const string status,const int Aid = Storage<Appointment*>::GetCount())
+
+Hospital* Hospital::Construct(SFML_Linkage& G)
+{
+    if(count == 0)
+    {
+       Instance = new Hospital(G);
+    }
+    
+    return Instance;
+}
+
+void Hospital::Destroy()
+{
+    if(Instance != nullptr)
+        delete Instance;
+        Instance = nullptr;
+}
+
+void Hospital::LoadAppointment(const int Aid,const int& Did,const int& Pid,Day& date,TimeSlot& time,const string status)
 {
     int dindex = Doctors.GetIndex(Did);
     int pindex = Patients.GetIndex(Pid);
 
     Appointments[Appointments.GetSize()] = new Appointment(Aid,date,time,Doctors[dindex],Patients[pindex]); 
-    Appointments.IncrimentSize();
-    SortAppointmentsAscending(Appointments);
+    Appointments++;
+    SortAppointmentsAscending();
 }
 
-void Hospital::LoadPerscription(const int PersId,const int& Aid,const int& Did,const int& Pid,const Day& date,const MyString medicines[],const MyString& notes)
+void Hospital::LoadPerscription(const int PersId,const int& Aid,const int& Did,const int& Pid,const Day& date,const MyString medicines[],const int& MedCount,const MyString& notes)
 {
     int dindex = Doctors.GetIndex(Did);
     int pindex = Patients.GetIndex(Pid);
     int aindex = Appointments.GetIndex(Aid);
 
-    Perscriptions[Perscriptions.GetSize()] = new Perscription(PersId,Patients[pindex],Doctors[dindex],Appointments[aindex],date,medicines,notes); 
-    Perscriptions.IncrimentSize();
-    SortPerscriptionsDesending(Perscriptions);
+    Perscriptions[Perscriptions.GetSize()] = new Perscription(PersId,Patients[pindex],Doctors[dindex],Appointments[aindex],date,medicines,MedCount,notes); 
+    Perscriptions++;
+    SortPerscriptionsDesending();
 }
 
 void Hospital::LoadBills(const int BillId,const int& Aid,const int& Pid,const float& amount,const char* status,Day& date)
@@ -52,7 +79,7 @@ void Hospital::LoadBills(const int BillId,const int& Aid,const int& Pid,const fl
     int aindex = Appointments.GetIndex(Aid);
 
     Bills[Bills.GetSize()] = new Bill(BillId,Patients[pindex],Appointments[aindex],amount,date,status); 
-    Bills.IncrimentSize();
+    Bills++;
 }
 
 void Hospital::LoadDoctor()
@@ -83,17 +110,25 @@ void Hospital::LoadPatient()
     {
         for (int j = 0; j < Appointments.GetSize(); j++)
         {
-            if(Appointments[j]->ComparePID(Patients[i]))
+            if(Appointments[j]->GetPatient() == Patients[i])
             {
                 Patients[i]->Bookappointment(Appointments[j]);
             }
         }
 
-        for (int i = 0; i < Bills.GetSize(); i++)
+        for (int j = 0; j < Bills.GetSize(); j++)
         {
-            if(Bills[i]->ComparePID(Patients[i]))
+            if(Bills[j]->GetPatient() == Patients[i])
             {
-                Patients[i]->AddBill(Bills[i]);
+                Patients[i]->AddBill(Bills[j]);
+            }
+        }
+
+        for(int j = 0; j < Perscriptions.GetSize(); j++)
+        {
+            if(Perscriptions[j]->GetPatient() == Patients[i])
+            {
+                Patients[i]->AddPerscription(Perscriptions[j]);
             }
         }
     }  
@@ -102,233 +137,213 @@ void Hospital::LoadPatient()
 void Hospital::LoadSecurityLog(const int& id,TimeSlot& time,Day& date,const int& userID,const MyString& userType,const MyString& status)
 {
     SecurityBreach[SecurityBreach.GetSize()] = new SecurityLog(id,time,date,userID,userType,status); 
-    SecurityBreach.IncrimentSize();
+    SecurityBreach++;
 }
-void Hospital::SaveAllFiles()
-{
-    Filehandler files;
-    files.SavePatientRecord(Patients);
-    files.SaveDoctorsRecord(Doctors);
-    files.SaveAdminRecord(admin);
-    files.SavePerscriptions(Perscriptions);
-    files.SaveAppointments(Appointments);
-    files.SaveBills(Bills);
-    files.SaveSecurityLog(SecurityBreach);
-}
+
 void Hospital::Login()
 {
     int choice = 0;
+    count = 0;
+    bool flag = 1;
+    int id;
+    string password;
+    MyString pass;
+            
     do
     {
         choice = 0;
         choice = Gui->ShowLoginScreen();
-        int count = 0;
-    switch (choice)
-    {
-        case 1:
+        switch (choice)
         {
-            count = 0;
-            int id,pindex = 0;
-            string password;
-            MyString pass;
-            do
+            case 1:
             {
-                if (!Gui->ShowLogin("Patient", id, password))
-                {
-                    count++;
-                    continue;    
-                }
-                pass = password;
-                pindex = Patients.GetIndex(id);
-                if (pindex == -1)
-                {
-                    Gui->ShowError("Patient not found.");
-                    count++;
-                    continue;
-                }
-                else if (!Patients[pindex]->login(pass))
-                {
-                    Gui->ShowError("Incorrect password.");
-                    count++;
-                    continue;
-                }
-
-                int sindex = SecurityBreach.GetIndex(id);
-                if (sindex != -1 && SecurityBreach[sindex]->GetUserType() == "Patient")
-                {
-                    if (!(Day::GetTodayDate() == SecurityBreach[sindex]->GetDate() + 3))
-                    {
-                        Gui->ShowError("Account Locked due to multiple failed login attempts. Contact admin.");
-                        break;
-                    }
-                }
-                else
-                {
-                    break;
-                }
-
-            } while (count < 3 && Gui->IsOpen() );
-            if(count < 3)
-                PatientMenu(Patients[pindex]);
-            if(count >= 3)
-            {
-                SecurityBreach[SecurityBreach.GetSize()] = new SecurityLog(SecurityBreach.GetSize() + 1,TimeSlot::GetTodayTime(),Day::GetTodayDate(),id,"Patient","Failed Login Attempt");
-                SecurityBreach.IncrimentSize();
-                Storage<SecurityLog>::IncreaseCount();
-                Gui->ShowError("Account Locked. Returning to main menu.");
+                count = 0;
+                int pindex = 0;
                 
-            }
-            
-            break;
-        }
-        case 2:
-        {
-            count = 0;
-            int id = 0;
-            string password;
-            MyString pass;
-            int dindex;
-            do
-            {
-                if (!Gui->ShowLogin("Doctor", id, password))
+                do
                 {
-                    count++;
-                    continue;    
-                }      
-                pass = password;
-                try
-                {
-                    if(!Validator::ValidateIDinData(id,Doctors))
-                        throw Invalidinput("Invalid ID");
-                    
-                    dindex = Doctors.GetIndex(id);
-
-                    if(!Doctors[dindex]->login(pass))
-                        throw Invalidinput("Incorrect Password");
-                }       
-                catch(Hospitalexception& a)
-                {
-                    Gui->ShowError(a.what());
-                    count++;   
-                }
-
-                int sindex = SecurityBreach.GetIndex(id);
-                if (sindex != -1 && SecurityBreach[sindex]->GetUserType() == "Doctor")
-                {
-                    if (!(Day::GetTodayDate() > SecurityBreach[sindex]->GetDate() + 3))
-                    {   
-                        Gui->ShowError("Account Locked due to multiple failed login attempts. Contact admin.");
-                        break;
+                    try
+                    {
+                        flag = true;
+                        if (!Gui->ShowLogin("Patient", id, password))
+                        {
+                            count++;
+                            continue;    
+                        }
+                        if (!Validator::ValidateIDinData(id,Patients))
+                        {
+                            throw Invalidinput("Patient Does Not Exist");
+                        }
+                        
+                        pass = password;
+                        pindex = Patients.GetIndex(id);
+                        
+                        if (pass != Patients[pindex]->GetPassword())
+                        {
+                            throw Invalidinput("Password Does Not Match");    
+                        }
+        
+                        int sindex = SecurityBreach.GetIndex(id);
+                        
+                        if (sindex != -1 && SecurityBreach[sindex]->GetUserType() == "Patient")
+                        {
+                            if ((Day::GetTodayDate() > SecurityBreach[sindex]->GetDate() + 3))
+                            {
+                                throw Hospitalexception("Account Locked due to multiple failed login attempts. Contact admin.");
+                            }
+                        }
+                        
                     }
+                    catch(Hospitalexception& e)
+                    {
+                        Gui->ShowError(e.what());
+                        count++;
+                        flag = false;
+                    }
+    
+                } while (count < 3 && Gui->IsOpen() && !flag);
+    
+                if(count < 3)
+                    PatientMenu(Patients[pindex]);
+    
+                if(count >= 3)
+                {
+                    SecurityBreach[SecurityBreach.GetSize()] = new SecurityLog(SecurityBreach.GetMaxSize(),TimeSlot::GetTodayTime(),Day::GetTodayDate(),id,"Patient","Failed Login Attempt");
+                    ++SecurityBreach;
+                    Gui->ShowError("Account Locked Because of Failed Login Attempts.Returning to main menu.");
                     
                 }
-                else
-                    break;
-
-            } while (count < 3 && Gui->IsOpen() );
-            if(count < 3)
-                DoctorMenu(Doctors[dindex]);
-            if(count >= 3)
-            {
-                SecurityBreach[SecurityBreach.GetSize()] = new SecurityLog(SecurityBreach.GetSize() + 1,TimeSlot::GetTodayTime(),Day::GetTodayDate(),id,"Doctor","Failed Login Attempt");
-                SecurityBreach.IncrimentSize();
-                Storage<SecurityLog>::IncreaseCount();
-                Gui->ShowError("Account Locked. Returning to main menu.");
                 
+                break;
             }
-            break;
-        }
-        case 3:
-        {
-            count = 0;
-            int id;
-            string password;
-            MyString pass;
-            do
+            case 2:
             {
-                if (!Gui->ShowLogin("Admin", id, password))
-                {
-                    count++;
-                    continue;    
-                }
-                pass = password;
-                try
-                {
-                    if(admin->GetID() != id)
-                        throw Invalidinput("Invalid ID");
-                }       
-                catch(Hospitalexception& a)
-                {
-                    Gui->ShowError(a.what());
-                    count++;   
-                }
-
-                int sindex = SecurityBreach.GetIndex(id);
+                count = 0;
+                int dindex;
                 
-                if (sindex != -1 && SecurityBreach[sindex]->GetUserType() == "Admin")
+                do
                 {
-                    if (!(Day::GetTodayDate() > SecurityBreach[sindex]->GetDate() + 3))
+                    flag = true;
+    
+                          
+                    try
                     {
-                        Gui->ShowError("Account Locked due to multiple failed login attempts. Contact admin.");
-                        break;
+                        if (!Gui->ShowLogin("Doctor", id, password))
+                        {
+                            count++;
+                            continue;    
+                        }
+
+                        pass = password;
+    
+                        if(!Validator::ValidateIDinData(id,Doctors))
+                            throw Invalidinput("Invalid ID");
+                        
+                        dindex = Doctors.GetIndex(id);
+    
+                        if(!Doctors[dindex]->login(pass))
+                            throw Invalidinput("Incorrect Password");
+    
+                        int sindex = SecurityBreach.GetIndex(id);
+    
+                        if (sindex != -1 && SecurityBreach[sindex]->GetUserType() == "Doctor")
+                        {
+                            if (Day::GetTodayDate() > SecurityBreach[sindex]->GetDate() + 3)
+                            {   
+                                Gui->ShowError("Account Locked due to multiple failed login attempts. Contact admin.");
+                                break;
+                            }
+                            
+                        }
+                    }       
+                    catch(Hospitalexception& a)
+                    {
+                        Gui->ShowError(a.what());
+                        count++;
+                        flag = 0;   
                     }
+    
+                    
+    
+                } while (count < 3 && Gui->IsOpen() && !flag);
+                
+                if(count < 3)
+                    DoctorMenu(Doctors[dindex]);
+                
+                if(count >= 3)
+                {
+                    SecurityBreach[SecurityBreach.GetMaxSize()] = new SecurityLog(SecurityBreach.GetMaxSize(),TimeSlot::GetTodayTime(),Day::GetTodayDate(),id,"Doctor","Failed Login Attempt");
+                    ++SecurityBreach;
+                    Gui->ShowError("Account Locked due to multiple failed login attempts. Contact admin.");
+                    
                 }
-                else
-                    break;
-            
-            } while (count < 3 && Gui->IsOpen() );
-            if(count < 3)
-                AdminMenu(admin);
-            if(count >= 3)
-            {
-                SecurityBreach[SecurityBreach.GetSize()] = new SecurityLog(SecurityBreach.GetSize() + 1,TimeSlot::GetTodayTime(),Day::GetTodayDate(),id,"Admin","Failed Login Attempt");
-                SecurityBreach.IncrimentSize();
-                Storage<SecurityLog>::IncreaseCount();
-                Gui->ShowError("Account Locked. Returning to main menu.");
-            
+                break;
             }
-            break;
-        }
-        case 4:
-            Gui->Close();
-            break;
-        default:
-            break;
+            case 3:
+            {
+                count = 0;
+    
+                do
+                {
+                    flag = 1;
+    
+                    if (!Gui->ShowLogin("Admin", id, password))
+                    {
+                        count++;
+                        continue;    
+                    }
+
+                    pass = password;
+                    
+                    try
+                    {
+                        if(admin->GetID() != id)
+                            throw Invalidinput("Invalid ID");
+                    }       
+                    catch(Hospitalexception& a)
+                    {
+                        Gui->ShowError(a.what());
+                        count++;   
+                    }
+    
+                    int sindex = SecurityBreach.GetIndex(id);
+                    
+                    if (sindex != -1 && SecurityBreach[sindex]->GetUserType() == "Admin")
+                    {
+                        if (Day::GetTodayDate() > SecurityBreach[sindex]->GetDate() + 3)
+                        {
+                            Gui->ShowError("Account Locked due to multiple failed login attempts. Contact admin.");
+                            break;
+                        }
+                    }
+                   
+                } while (count <= 3 && Gui->IsOpen() && !flag);
+    
+                if(count < 3)
+                    AdminMenu();
+    
+                if(count >= 3)
+                {
+                    SecurityBreach[SecurityBreach.GetMaxSize()] = new SecurityLog(SecurityBreach.GetMaxSize(),TimeSlot::GetTodayTime(),Day::GetTodayDate(),id,"Admin","Failed Login Attempt");
+                    SecurityBreach++;
+                    Gui->ShowError("Account Locked. Returning to main menu.");
+                
+                }
+                break;
+            }
+            case 4:
+                Gui->Close();
+                break;
+    
+            default:
+                break;
         }   
+                
     } while (choice != 4);
     
 }
 
-Hospital::~Hospital()
-{
-    SaveAllFiles();
-    for (int i = 0; i < Doctors.GetSize(); i++)
-    {
-        delete Doctors[i];
-    }
-    for (int i = 0; i < Patients.GetSize(); i++)
-    {
-        delete Patients[i];
-    }
-    for (int i = 0; i < Appointments.GetSize(); i++)
-    {
-        delete Appointments[i];
-    }
-    for (int i = 0; i < Bills.GetSize(); i++)
-    {
-        delete Bills[i];
-    }
-    for (int i = 0; i < Perscriptions.GetSize(); i++)
-    {
-        delete Perscriptions[i];
-    }
-    for (int i = 0; i < SecurityBreach.GetSize(); i++)
-    {
-        delete SecurityBreach[i];
-    }
-}
-
-void Hospital::AdminMenu(Admin* admin)
+void Hospital::AdminMenu()
 {
     int choise = 0;
 
@@ -364,8 +379,8 @@ void Hospital::AdminMenu(Admin* admin)
 
             case 7:
             {
-                bool flag1 = Gui->ShowDischargePatient(admin, Patients);
-                SaveAllFiles();
+                int Pid = Gui->ShowDischargePatient(Patients);
+                admin->DischargePatient(Pid);
                 break;
             }
 
@@ -402,19 +417,19 @@ void Hospital::DoctorMenu(Doctor* doctor)
         switch (choice)
         {
             case 1:
-                Gui->ShowTodayAppointments(doctor, Appointments);
+                Gui->ShowTodayAppointments(doctor);
                 break;
             case 2:
-                Gui->ShowMarkComplete(doctor, Appointments);
+                Gui->ShowMarkComplete(doctor);
                 break;
             case 3:
-                Gui->ShowMarkNoShow(doctor, Appointments);
+                Gui->ShowMarkNoShow(doctor);
                 break;
             case 4:
-                Gui->ShowWritePrescription(this, doctor, Appointments);
+                Gui->ShowWritePrescription(admin, doctor);
                 break;
             case 5:
-                Gui->ShowPatientMedicalHistory(Perscriptions, Patients);
+                Gui->ShowPatientMedicalHistory(doctor,Patients);
                 break;
             case 6:
                 return;
@@ -431,44 +446,108 @@ void Hospital::PatientMenu(Patient* patient)
     do
     {
         choice = Gui->ShowPatientMenu(patient);
+
         switch (choice)
         {
             case 1:
             {
-                bool flag =Gui->ShowBookAppointment(patient, Doctors,Appointments[Appointments.GetSize()]);
+                float y = 110;
+                int Dindex = 0,Did = 0;
+                Day date;
+                TimeSlot time;
+
+                Gui->Clear();
+                Gui->DrawHeader("Book Appointment");
+                Gui->ShowPatientInfoBar(patient);
+                string spec = Gui->GetTextInput("Enter Doctor's Specialization : ", 100, 120);
+                
+                MyString Specialization = spec;
+
+                bool flag = 1;
+
                 if(flag)
                 {
-                    Appointments.IncrimentSize();
-                    Bills[Bills.GetSize()] = new Bill(Storage<Bill*>::GetCount(),patient,Appointments[Appointments.GetSize()],patient->GetBalance(),Appointments[Appointments.GetSize()]->GetDate(),"UnPaied");
-                    Bills.IncrimentSize();
-                    Storage<Bill*>::IncreaseCount();
-                    patient->AddBill(Bills[Bills.GetSize() - 1]);
+                    do 
+                    {
+                        Gui->Clear();
+                        Gui->DrawHeader("Book Appointment");
+                        Gui->ShowPatientInfoBar(patient);
+
+                        flag = Gui->ShowDoctorsBySpecialization(Doctors,Specialization,y);
+
+                        Gui->DrawText("Enter Doctor ID to book appointment : ", 100, y + 120, 20, Gui->GetAccentColor());
+                        Did = Gui->GetIntInput("Enter Doctor ID", 100, y + 160);
+    
+                        Dindex = 0;
+                        
+                        try
+                        {
+
+                            if(!Validator::ValidateIDinData(Did,Doctors))
+                            {
+                                throw Invalidinput("Invalid Input Doctor ID does not Exist ");
+                            }
+                            else
+                            {
+                                flag = 1;
+                                Dindex = Doctors.GetIndex(Did);
+                    
+                                if(!Validator::ValidateToLowerString(Specialization,Doctors[Dindex]->GetSpecialization()))
+                                    throw Invalidinput("Doctor does not have required Specialization ");
+                            }
+                        }
+                        catch(Hospitalexception& a)
+                        {
+                            Gui->ShowError(a.what());
+                            count++;  
+                            flag = 0;
+                        }
+
+                    }while( count < 3 && !flag);
+        
+                    if (count >= 3)
+                    {
+                        Gui->ShowError("Too many failed attempts. Returning to menu.");
+                        flag = 0;
+                    }
+                    else
+                        flag = Gui->ShowBookAppointment(patient,Doctors[Dindex],time,date);
+
+
                 }
-                break;
+   
+                if(flag)
+                {
+                    int appId = admin->SaveAppointment(patient,Doctors[Dindex],time,date);
+                    admin->SaveBill(patient,appId,date,Doctors[Dindex]->GetFee());
+                    Gui->ShowSuccess("Appointment with ID " + to_string(appId) + " Is Booked.");
+                }
+
+                break;   
             }
             case 2:
             {
-                Gui->ShowCancelAppointment(patient,Appointments);
+                Gui->ShowCancelAppointment(patient);
                 break;
             }
             case 3:
             {
-                Gui->ShowMyAppointments(patient,Appointments);
+                Gui->ShowMyAppointments(patient);
                 break;
             }
             case 4:
             {
-                Gui->ShowPatientMedicalHistory(Perscriptions,Patients);
+                Gui->ShowMyMedicalHistory(patient);
                 break;
             }
             case 5:
             {
-                Gui->ShowMyBills(patient,Bills);
+                Gui->ShowMyBills(patient);
                 break;
             }
             case 6:
             {
-                Gui->ShowPayBill(patient,Bills);
+                Gui->ShowPayBill(patient);
                 break;
             }
             case 7:
@@ -481,36 +560,55 @@ void Hospital::PatientMenu(Patient* patient)
     }while(choice != 8);
 }
 
-void Hospital::SortAppointmentsAscending(Storage<Appointment*>& appointments)
+void Hospital::SortAppointmentsAscending()
 {
-    for (int i = 1; i < appointments.GetSize(); i++)
+    for (int i = 1; i < Appointments.GetSize(); i++)
     {
-        Day key = appointments[i]->GetDate();
-        Appointment* item = appointments[i];
+        Day key = Appointments[i]->GetDate();
+        Appointment* item = Appointments[i];
 
         int j = i - 1;
-        while(j >= 0 && appointments[j]->GetDate() > key)
+        while(j >= 0 && Appointments[j]->GetDate() > key)
         {
-            appointments[j + 1] = appointments[j];
+            Appointments[j + 1] = Appointments[j];
             j--;
         }
-        appointments[j + 1] = item;
+        Appointments[j + 1] = item;
     }
 }
 
-void Hospital::SortPerscriptionsDesending(Storage<Perscription*>& perscriptions)
+void Hospital::SortPerscriptionsDesending()
 {
-    for (int i = 1; i < perscriptions.GetSize(); i++)
+    for (int i = 1; i < Perscriptions.GetSize(); i++)
     {
-        Day key = perscriptions[i]->GetDate();
-        Perscription* item = perscriptions[i];
+        Day key = Perscriptions[i]->GetDate();
+        Perscription* item = Perscriptions[i];
 
         int j = i - 1;
-        while(j >= 0 && !(perscriptions[j]->GetDate() > key))
+        while(j >= 0 && !(Perscriptions[j]->GetDate() > key))
         {
-            perscriptions[j + 1] = perscriptions[j];
+            Perscriptions[j + 1] = Perscriptions[j];
             j--;
         }
-        perscriptions[j + 1] = item;
+        Perscriptions[j + 1] = item;
     }
+}
+
+Hospital::~Hospital()
+{
+    HospitalRecord.SavePatientRecord(Patients);
+    HospitalRecord.SaveDoctorsRecord(Doctors);
+    HospitalRecord.SaveAdminRecord(admin);
+    HospitalRecord.SavePerscriptions(Perscriptions);
+    HospitalRecord.SaveAppointments(Appointments);
+    HospitalRecord.SaveBills(Bills);
+    HospitalRecord.SaveSecurityLog(SecurityBreach);
+    
+    Perscriptions.DeleteAll();
+    Bills.DeleteAll();
+    Appointments.DeleteAll();
+    SecurityBreach.DeleteAll();
+    Patients.DeleteAll();
+    Doctors.DeleteAll();
+    admin->Destroy();
 }

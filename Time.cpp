@@ -76,12 +76,14 @@ TimeSlot TimeSlot::GetTodayTime()
 
 MyString TimeSlot::GetString() const
 {
-    return MyString(to_string(Hour) + " : " + to_string(Minute));
+    char buf[8];
+    snprintf(buf, 16, "%02d : %02d",Hour,Minute);
+    return MyString(buf);
 }
 
 ostream& operator<<(ostream& out,const TimeSlot& time)
 {
-    out << time.Hour << " : " << time.Minute;
+    out << time.Hour << ":" << time.Minute;
     
     return out;
 }

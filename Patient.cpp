@@ -13,7 +13,7 @@ Patient::Patient(const int& id,const MyString& fname,const MyString& lname,const
 bool Patient::Bookappointment(Appointment* app)
 {
     appointment[appointment.GetSize()] = app;
-    appointment.IncrimentSize();
+    (appointment)++;
 
     return true;
 }
@@ -23,24 +23,20 @@ float& Patient::operator-=(const float& fees)
     cout << balance << endl;
     return balance;
 }
+
+void Patient::SetBalance(const float& newbalance)
+{
+    balance = newbalance;
+}
 bool Patient::CancelAppointment(const int& Aid)
 {
-    bool flag = 0;
     int Aindex = appointment.GetIndex(Aid);
 
-    if(Aindex == -1 || !(appointment[Aindex]->GetPatient() == this) && Validator::ValidateToLowerString("pending",appointment[Aindex]->GetAppointmentStatus().GetString()))
-    {
-        cout << "Invalid Appointment ID or appointment is not pending." << endl;
-        return 0;
-    }
-    else
-    {
-        appointment[Aindex]->CancelAppointment();
-        return 1;
-    }
+    appointment[Aindex]->CancelAppointment();
     
+    return 1;
 }
-bool Patient::DisplayPendingAppointments() const
+bool Patient::CheckPendingAppointments() const
 {
     bool flag = 0;
 
@@ -54,6 +50,39 @@ bool Patient::DisplayPendingAppointments() const
     }
 
     return flag;
+}
+
+Storage<Appointment>* Patient::GetMyAppointments()
+{
+    return &appointment;
+}
+
+Storage<Perscription>* Patient::GetMyPerscriptions()
+{
+    return &perscriptions;
+}
+
+Storage<Bill>* Patient::GetMyBills()
+{
+    return &bills;
+}
+
+Appointment* Patient::GetAppointmentByID(const int& ID)
+{
+    int Aindex = appointment.GetIndex(ID);
+    return appointment[Aindex]; 
+}
+
+Perscription* Patient::GetPerscriptionByID(const int& ID)
+{
+    int Pindex = perscriptions.GetIndex(ID);
+    return perscriptions[Pindex];
+}
+
+Bill* Patient::GetBillByID(const int& ID)
+{
+    int Bindex = bills.GetIndex(ID);
+    return bills[Bindex];
 }
 
 bool Patient::CheckUnpaidBills() const
@@ -77,12 +106,6 @@ ostream& operator<<(ostream& out,const Patient& patient)
     out << patient.ID << ',' << patient.GetName() << ',' << patient.Age << ',' << patient.Gender << ',' << patient.PhoneNo << ',' << patient.Password << ',' << patient.balance << endl;
     
     return out;
-}
-
-void Patient::AddBill(Bill*& bill)
-{
-    bills[bills.GetSize()] = bill;
-    bills.IncrimentSize();
 }
 
 float& Patient::operator+=(const float& amount)
@@ -123,18 +146,38 @@ void Patient::Display() const
     cout << "Balance : " << balance << endl;
 }
 
-bool Patient::PayBill(Bill*& bill)
+void Patient::AddBill(Bill*& bill)
 {
-    if (balance >= bill->GetAmount())
-    {
-        balance -= bill->GetAmount();
-        bill->SetPaymentStatus("Paid");
-        cout << "Bill paid successfully. Remaining Balance: " << balance << endl;
-        return true;
-    }
-    else
-    {
-        cout << "Insufficient balance to pay the bill." << endl;
-        return false;
-    }
+    bills[bills.GetSize()] = bill;
+    bills++;
+}
+
+void Patient::PayBill(Bill*& bill)
+{
+    balance -= bill->GetAmount();
+    bill->SetPaymentStatus("Paid");
+}
+
+void Patient::AddPerscription(Perscription* pers)
+{
+    perscriptions[perscriptions.GetSize()] = pers;
+    perscriptions++;
+}
+
+void Patient::RemoveBill(const int& Bid)
+{
+    int Bindex = bills.GetIndex(Bid);
+    bills.ShiftData(Bid);
+}
+void Patient::RemovePerscription(const int& Pid)
+{
+    int Pindex = perscriptions.GetIndex(Pid);
+    perscriptions.ShiftData(Pindex);
+}
+
+Patient::~Patient()
+{
+    perscriptions.RemoveAll();
+    bills.RemoveAll();
+    appointment.RemoveAll();
 }

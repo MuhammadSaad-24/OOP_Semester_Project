@@ -71,7 +71,7 @@ Day Day::GetTodayDate()
     time_t now = time(0);
     tm* ltm = localtime(&now);
 
-    Day todaydate(ltm->tm_mday,ltm->tm_mon + 1,ltm->tm_year + 1990);
+    Day todaydate(ltm->tm_mday,ltm->tm_mon + 1,ltm->tm_year + 1900);
 
     return todaydate;
 }

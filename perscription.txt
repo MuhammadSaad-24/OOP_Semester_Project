@@ -1,1 +1,2 @@
-0
+2,2,1,1,14/7/2116,Amoxal 500mg;Azomax 250mg;Paracetamol 10mg,Take After Dinner
+1,2,1,1,15/4/2025,Paracetamol 500mg;Amoxicillin 250mg,Take after meals

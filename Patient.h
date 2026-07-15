@@ -13,6 +13,7 @@ using namespace std;
 class Doctor;
 class Appointment;
 class Bill;
+class Perscription;
 
 class Patient : public Person
 {
@@ -27,22 +28,33 @@ public:
     {
         return balance;//inline functions has to be called in header files
     }
-    void PatientMenu();
-    void SetBalance(const float&);
-    bool Bookappointment(Appointment*);
-    bool CancelAppointment(const int&);
-    float& operator-=(const float&);
-    float& operator+=(const float&);
-    bool DisplayPendingAppointments() const;//if none pending it will return 0
-    bool CheckPendingAppointments() const;
-    bool CheckUnpaidBills() const;
+
     bool login(const MyString& password) override;
     void Display() const override;
+    void SetBalance(const float&);
+    bool Bookappointment(Appointment*);
+    bool CancelAppointment(const int& Aid);
+    bool CheckPendingAppointments() const;
+    void RemoveBill(const int& Bid);
+    void AddBill(Bill*&);
+    void PayBill(Bill*&);
+    bool CheckUnpaidBills() const;
+    void AddPerscription(Perscription*);
+    void RemovePerscription(const int& Pid);
+    
+    Storage<Perscription>* GetMyPerscriptions();
+    Storage<Bill>* GetMyBills();
+    Storage<Appointment>* GetMyAppointments();
+    Perscription* GetPerscriptionByID(const int&);
+    Bill* GetBillByID(const int&);
+    Appointment* GetAppointmentByID(const int&);
+
     friend ostream& operator<<(ostream&,const Patient&);
     friend bool operator==(const Patient&,const Patient&);
-    void AddBill(Bill*&);
-    bool PayBill(Bill*&);
-    void AddPerscription(Perscription*&);
+    float& operator-=(const float&);
+    float& operator+=(const float&);
+
+    ~Patient();
 };
 
 #endif

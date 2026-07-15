@@ -5,6 +5,7 @@
 #include"Address.h"
 #include"MyString.h"
 
+
 class Person
 {
 protected:
@@ -25,6 +26,7 @@ public:
     MyString GetName() const;
     MyString GetPhoneNo() const;
     MyString GetGender() const;
+    MyString GetPassword() const;
     int GetAge() const;
     void SetPhoneNo(const MyString&);
     void SetGender(const MyString&);
