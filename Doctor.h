@@ -6,21 +6,21 @@
 #include"Template.h"
 #include"Date.h"
 #include"appointment.h"
-#include"perscription.h"
+#include"Prescription.h"
 //#include"Patient.h"
 #include<iostream>
 using namespace std;
 
 class Patient;
 class Appointment;
-class Perscription;
+class Prescription;
 
 class Doctor : public Person
 {
 private:
     //const int DoctorID;
     Storage<Appointment> appointments;
-    Storage<Perscription> prescriptions;
+    Storage<Prescription> prescriptions;
     MyString Specialization;
     float fees;
 public:
@@ -34,18 +34,22 @@ public:
     void Display() const override;
     Storage<Appointment>* GetMyAppointments();
     Appointment* GetAppointmentByID(const int&) const;
-    Perscription* GetPerscriptionByID(const int&) const;
+    Prescription* GetPrescriptionByID(const int&) const;
     void ChekAppointmentByID(const int& Aid);
     bool AddAppointment(Appointment*);
     bool CheckPendingAppointments();
-    void RemoveAppointmentofPatient(const Patient*);
-    void RemovePerscriptionofPatient(const Patient*);
+    void CancelAppointment(const int& Aid);
+    void RemovePrescription(const int& Persid);
     friend ostream& operator<<(ostream&,const Doctor&);
-    bool WritePerscription(Perscription*);
+    bool WritePrescription(Prescription*);
     bool IsSlotBooked(const TimeSlot& slot,const Day& day);
     Storage<TimeSlot>* GetAvailableSlotsofDay(const Day&);
     bool login(const MyString& password) override;
     bool operator==(const Doctor& other) const;
+    bool operator==(const Doctor* other) const;
+    friend bool operator==(const int& ,const Doctor&);
+    bool operator==(const int& other) const;
+
     ~Doctor();
 };
 

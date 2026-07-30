@@ -13,14 +13,14 @@ using namespace std;
 class Doctor;
 class Appointment;
 class Bill;
-class Perscription;
+class Prescription;
 
 class Patient : public Person
 {
 private:
     Storage<Appointment> appointment;
     Storage<Bill> bills;
-    Storage<Perscription> perscriptions;
+    Storage<Prescription> Prescriptions;
     float balance;
 public:
     Patient(const int& id ,const MyString& fname,const MyString& lname,const int& age,const MyString& gender,const MyString& contact,const MyString& pass,const float& balance);
@@ -39,17 +39,20 @@ public:
     void AddBill(Bill*&);
     void PayBill(Bill*&);
     bool CheckUnpaidBills() const;
-    void AddPerscription(Perscription*);
-    void RemovePerscription(const int& Pid);
+    void AddPrescription(Prescription*);
+    void RemovePrescription(const int& Pid);
     
-    Storage<Perscription>* GetMyPerscriptions();
+    Storage<Prescription>* GetMyPrescriptions();
     Storage<Bill>* GetMyBills();
     Storage<Appointment>* GetMyAppointments();
-    Perscription* GetPerscriptionByID(const int&);
+    Prescription* GetPrescriptionByID(const int&);
     Bill* GetBillByID(const int&);
     Appointment* GetAppointmentByID(const int&);
 
     friend ostream& operator<<(ostream&,const Patient&);
+    bool operator==(const int&);
+    bool operator==(const Patient*);
+    friend bool operator==(const int&,const Patient&);
     friend bool operator==(const Patient&,const Patient&);
     float& operator-=(const float&);
     float& operator+=(const float&);

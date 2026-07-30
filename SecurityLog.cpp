@@ -13,9 +13,19 @@ ostream& operator<<(ostream& out,const SecurityLog& log)
     return out;
 }
 
+bool operator==(const int& Id,const SecurityLog& other)
+{
+    return Id == other.UserID; 
+}
+
+bool SecurityLog::operator==(const int& id)
+{
+    return id == UserID;
+}
+
 int SecurityLog::GetID() const
 {
-    return UserID;
+    return ID;
 }
 
 MyString SecurityLog::GetUserType() const
@@ -28,9 +38,9 @@ Day SecurityLog::GetDate() const
     return Blockdate;
 }
 
-int SecurityLog::GetLogID() const
+int SecurityLog::GetUserID() const
 {
-    return ID;
+    return UserID;
 }
 
 TimeSlot SecurityLog::GetTime() const

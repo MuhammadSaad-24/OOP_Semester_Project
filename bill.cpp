@@ -60,6 +60,14 @@ ostream& operator<<(ostream& out,const Bill& bill)
     return out;
 }
 
+bool operator==(const int& other,const Bill& o)
+{
+    return o.BillID == other;
+}
+bool Bill::operator==(const int& other) const
+{
+    return BillID == other;
+}
 Bill::~Bill()
 {
     patient = nullptr;

@@ -20,6 +20,7 @@ MyString Appointment::GetAppointmentStatus() const
 {
     return AppointmentStatus;
 }
+
 void Appointment::SetAppointmentStatus(const MyString& Newstatus)
 {
     AppointmentStatus = Newstatus;
@@ -50,9 +51,8 @@ ostream& operator<<(ostream& out,const Appointment& appointment)
 
 void Appointment::CancelAppointment()
 {
-    SetAppointmentStatus("Cancelled");
-
-    *patient += doctor->GetFee();
+    doctor->CancelAppointment(ID);
+    patient->CancelAppointment(ID);    
 }
 
 bool Appointment::CompareDID(Doctor* obj)
@@ -68,6 +68,16 @@ bool Appointment::CompareDID(Doctor* obj)
 bool Appointment::operator==(const Appointment& other) const
 {
     return ID == other.ID;
+}
+
+bool operator==(const int& ID,const Appointment& other)
+{
+    return ID == other.ID;
+}
+
+bool Appointment::operator==(const int& other) const
+{
+    return ID == other;
 }
 
 bool Appointment::operator==(const Appointment* other) const

@@ -1,27 +1,36 @@
 #ifndef TEMPLATE
 #define TEMPLATE
 
+#include"SecurityLog.h"
+
 #include<iostream>
 using namespace std;
+
+//class SecurityLog;
 
 template <typename Type>
 class Storage
 {
 private:
 
-    Type* data[100];//the data will be pointers containing data
+    Type** data;//the data will be pointers containing data
     int size;
-    
+    int capacity;
 public:
 
     Storage();
     Storage(Storage<Type>&);
+    void Add(Type*);//to add element
+    void DeleteByIndex(const int& );//to delete a element 
+    bool DeleteById(const int& ID); 
+    bool operator<(const int&);//to check size of array less than
+    bool operator>(const int&);//to check size of array greater than 
     template <typename T>
-    friend ostream& operator<<(ostream&,const Storage<T>&);
+    friend ostream& operator<<(ostream&,const Storage<T>&);//to output 
     template <typename T>
-    friend bool operator<(const int&, const Storage<T>&);
+    friend bool operator<(const int&, const Storage<T>&);//to check size of array less than
     template <typename T>
-    friend bool operator>(const int&, const Storage<T>&); 
+    friend bool operator>(const int&, const Storage<T>&); //to check size of array greater than
     Storage<Type>& operator=(Storage<Type>&);
     int operator++();//to increase size;preincrement
     int operator--();//to decrease size;predecrement;
@@ -31,10 +40,9 @@ public:
     Type*& operator[](const int&);
     Type** GetAllData();
     int GetIndex(const int& ID) const;
-    bool RemoveById(const int& ID); 
     int GetSize() const;
     int GetMaxSize() const;//this function will return the max + 1
-    void ShiftData(int Start);
+    void ShiftData(int Start);//it will shift data towards left by one unit
     void DeleteAll();//This Function Will do the work of Destructor as we want to delete an object only once;
     void RemoveAll();
     ~Storage();
@@ -45,7 +53,10 @@ template <typename Type>
 Storage<Type>::Storage()
 {
     size = 0;
-    cout << size;
+    capacity = 100;
+    //cout << size;
+    data = new Type*[capacity];
+
     for(int i = 0; i < 100;i++)
         data[i] = nullptr;
 
@@ -63,6 +74,64 @@ Storage<Type>::Storage(Storage<Type>& other)
     }
 }
 
+template <typename Type>
+void Storage<Type>::Add(Type* another)
+{
+    if(size < capacity)
+    {
+        data[size] = another;
+        size++;
+    }
+
+    else
+    {
+        cout << capacity << " limit exceded!!\n";
+
+        Type** NewData = new Type*[size + 50];
+        capacity = size + 50;
+
+        for(int i = 0; i < size;i++)
+        {
+            NewData[i] = data[i];
+        }
+
+        NewData[size] = another;
+        delete data;
+        data = NewData;
+        NewData = nullptr;
+    }
+    
+}
+
+template <typename Type>
+void Storage<Type>::DeleteByIndex(const int& id)//Delete by ID
+{
+    int Index = GetIndex(id);
+    if(Index)
+    {
+        delete data[Index];
+        ShiftData(Index);
+    }
+    else
+    {
+        cout << "ID Not Found to Delete\n";
+    }
+}
+
+template <typename Type>
+inline void Storage<Type>::DeleteByIndex(const int& Index)//Delete by Index
+{    
+    if(Index)
+    {
+        delete data[Index];
+        ShiftData(Index);
+    }
+    else
+    {
+        cout << "Index Not Found to Delete\n";
+    }
+}
+    
 template <typename Type>
 ostream& operator<<(ostream& out,const Storage<Type>& s)
 {
@@ -84,6 +153,18 @@ template <typename Type>
 bool operator>(const int& num, const Storage<Type>& other)
 {
     return num > other.size;
+}
+
+template <typename Type>
+bool Storage<Type>::operator<(const int& num)
+{
+    return num < size;
+}
+
+template <typename Type>
+bool Storage<Type>::operator>(const int& num)
+{
+    return num > size;
 }
 
 template <typename Type>
@@ -172,9 +253,6 @@ int Storage<Type>::GetMaxSize() const
 {
     int max = 0;
 
-    if(size == 0)
-        return 1;
-
     for(int i = 0; i < size ; i++)
     {
         if(max < data[i]->GetID())
@@ -189,9 +267,9 @@ int Storage<Type>::GetMaxSize() const
 template <typename Type>
 int Storage<Type>::GetIndex(const int& ID) const
 {
-    for (int i = 0; i < GetSize(); i++)
+    for (int i = 0; i < size; i++)
     {
-        if(data[i]->GetID() == ID)
+        if(*data[i] == ID)
         {
             return i;
         }
@@ -200,20 +278,19 @@ int Storage<Type>::GetIndex(const int& ID) const
     return -1;
 }
 
-template <typename Type>
-bool Storage<Type>::RemoveById(const int& id)
+template < >
+
+inline int Storage<SecurityLog>::GetIndex(const int& ID) const
 {
-    for (int i = 0; i < GetSize(); i++)
+    for (int i = 0; i < size; i++)
     {
-        if(id == data[i]->GetID())
+        if(data[i]->GetUserID() == ID)
         {
-            delete data[i];
-            ShiftData(i);
-            return 1;
+            return i;
         }
     }
-    
-    return 0;
+
+    return -1;
 }
 
 template <typename Type>
@@ -233,7 +310,8 @@ void Storage<Type>::RemoveAll()
 {
     for(int i = 0;i < size;)
     {
-        ShiftData(i);
+        if(data[i] != nullptr)
+            data[i] = nullptr;
     }
 }
 
@@ -245,22 +323,22 @@ void Storage<Type>::DeleteAll()
         if(data[i] != nullptr)
         {
             delete data[i];
-            data[i] = nullptr;
-        }    
-
+            data[i] = nullptr;        
+        }
     }
+
 }
 
 template <typename Type>
 Storage<Type>::~Storage()
 {
-    for(int i = 0;i < size;i++)
+    for(int i = 0;i < size && data[i] != nullptr;i++)
     {
-        if(data[i] != nullptr)
-        {
-            data[i] = nullptr;
-        }    
-
+       data[i] = nullptr;    
     }
+
+    delete data;
+    data = nullptr;
 }
+
 #endif

@@ -12,8 +12,7 @@ Patient::Patient(const int& id,const MyString& fname,const MyString& lname,const
 
 bool Patient::Bookappointment(Appointment* app)
 {
-    appointment[appointment.GetSize()] = app;
-    (appointment)++;
+    appointment.Add(app);
 
     return true;
 }
@@ -32,15 +31,26 @@ bool Patient::CancelAppointment(const int& Aid)
 {
     int Aindex = appointment.GetIndex(Aid);
 
-    appointment[Aindex]->CancelAppointment();
+    Appointment* app = appointment[Aindex];
     
+    for(int i = 0;i < bills;i++)
+    {
+        if(bills[i]->GetAppointment() == app)
+        {
+            bills.ShiftData(i);
+        }
+    }
+
+    app->CancelAppointment();
+
+    appointment.ShiftData(Aindex);
     return 1;
 }
 bool Patient::CheckPendingAppointments() const
 {
     bool flag = 0;
 
-    for (int i = 0; i < appointment.GetSize(); i++)
+    for (int i = 0; i < appointment; i++)
     {
         if (Validator::ValidateToLowerString("pending",appointment[i]->GetAppointmentStatus().GetString()))
         {
@@ -57,9 +67,9 @@ Storage<Appointment>* Patient::GetMyAppointments()
     return &appointment;
 }
 
-Storage<Perscription>* Patient::GetMyPerscriptions()
+Storage<Prescription>* Patient::GetMyPrescriptions()
 {
-    return &perscriptions;
+    return &Prescriptions;
 }
 
 Storage<Bill>* Patient::GetMyBills()
@@ -73,10 +83,10 @@ Appointment* Patient::GetAppointmentByID(const int& ID)
     return appointment[Aindex]; 
 }
 
-Perscription* Patient::GetPerscriptionByID(const int& ID)
+Prescription* Patient::GetPrescriptionByID(const int& ID)
 {
-    int Pindex = perscriptions.GetIndex(ID);
-    return perscriptions[Pindex];
+    int Pindex = Prescriptions.GetIndex(ID);
+    return Prescriptions[Pindex];
 }
 
 Bill* Patient::GetBillByID(const int& ID)
@@ -89,7 +99,7 @@ bool Patient::CheckUnpaidBills() const
 {
     bool flag = 0;
 
-    for (int i = 0; i < appointment.GetSize(); i++)
+    for (int i = 0; i < appointment; i++)
     {
         if (Validator::ValidateToLowerString("Unpaid",bills[i]->GetPaymentStatus().GetString()))
         {
@@ -120,6 +130,21 @@ bool operator==(const Patient& p1,const Patient& p2)
     return p1.ID == p2.ID;
 }
 
+bool Patient::operator==(const int& id)
+{
+    return ID == id;
+}
+
+bool Patient::operator==(const Patient* other)
+{
+    return ID == other->ID;
+}
+
+bool operator==(const int& id,const Patient& P)
+{
+    return P.ID == id;
+}
+    
 bool Patient::login(const MyString& password)
 {
     if(Password == password)
@@ -148,8 +173,7 @@ void Patient::Display() const
 
 void Patient::AddBill(Bill*& bill)
 {
-    bills[bills.GetSize()] = bill;
-    bills++;
+    bills.Add(bill);
 }
 
 void Patient::PayBill(Bill*& bill)
@@ -158,26 +182,23 @@ void Patient::PayBill(Bill*& bill)
     bill->SetPaymentStatus("Paid");
 }
 
-void Patient::AddPerscription(Perscription* pers)
+void Patient::AddPrescription(Prescription* pers)
 {
-    perscriptions[perscriptions.GetSize()] = pers;
-    perscriptions++;
+    Prescriptions.Add(pers);
 }
 
 void Patient::RemoveBill(const int& Bid)
 {
-    int Bindex = bills.GetIndex(Bid);
-    bills.ShiftData(Bid);
+    bills.DeleteById(Bid);
 }
-void Patient::RemovePerscription(const int& Pid)
+void Patient::RemovePrescription(const int& Pid)
 {
-    int Pindex = perscriptions.GetIndex(Pid);
-    perscriptions.ShiftData(Pindex);
+    Prescriptions.DeleteByIndex(Pid);
 }
 
 Patient::~Patient()
 {
-    perscriptions.RemoveAll();
+    Prescriptions.RemoveAll();
     bills.RemoveAll();
     appointment.RemoveAll();
 }

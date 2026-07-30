@@ -3,7 +3,7 @@
 
 #include"Doctor.h"
 #include"bill.h"
-#include"perscription.h"
+#include"Prescription.h"
 #include"Person.h"
 #include"Patient.h"
 #include"admin.h"
@@ -33,6 +33,7 @@ private:
     float GetFloat(const char* line,int& start);
     Day GetDay(const char* line,int& start);
     TimeSlot GetTime(const char* line,int& start);
+
 public:
     void SaveDoctorsRecord(Storage<Doctor>&);
     void LoadDoctorRecord(Storage<Doctor>&);
@@ -40,8 +41,8 @@ public:
     void LoadPatientRecord(Storage<Patient>&);    
     void SaveAdminRecord(Admin*&);
     void LoadAdminRecord(Admin*&);
-    void SavePerscriptions(Storage<Perscription>&);
-    void LoadPerscriptions(Hospital*);
+    void SavePrescriptions(Storage<Prescription>&);
+    void LoadPrescriptions(Hospital*);
     void SaveAppointments(Storage<Appointment>&);
     void LoadAppointments(Hospital*);
     void SaveBills(Storage<Bill>&);

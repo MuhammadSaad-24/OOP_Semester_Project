@@ -9,6 +9,7 @@ Admin* Admin::Instance = nullptr;
 Admin::Admin(const int& id,const MyString& fname,const MyString& lname,const int& age,const MyString& gender, const MyString& contact,const MyString& pass) : Person(id,fname,lname,age,gender,contact,pass)
 {
     cout << "In Admin Constructor " << endl;
+    TodayRevenue = 0;
     cout << "Out Admin Constructor " << endl;
 }
 
@@ -31,9 +32,9 @@ void Admin::SetPatients(Storage<Patient>* P)
     Patients = P;
 }
 
-void Admin::SetPerscriptions(Storage<Perscription>* Pers)
+void Admin::SetPrescriptions(Storage<Prescription>* Pers)
 {
-    Perscriptions = Pers;
+    Prescriptions = Pers;
 }
 
 void Admin::SetAppointments(Storage<Appointment>* a)
@@ -59,15 +60,15 @@ void Admin::SetDoctors(Storage<Doctor>* d)
 bool Admin::AddDoctors(const MyString& fname,const MyString& lname,const int& age,const MyString& gender,const MyString& contact,const MyString& pass,const MyString& spec,const float& fee)    
 {
     cout << "In Admin Add Doctors \n";
-    if (Doctors->GetSize() > 100)
+    if (*Doctors > 100)
     {
         cout << "Doctors Cannot Be Added!!!!!" << endl;
         return 0;
     }
     else
     {
-        (*Doctors)[Doctors->GetSize()] = new Doctor(Doctors->GetMaxSize(),fname,lname,age,gender,contact,pass,spec,fee);
-        (*Doctors)++;
+        Doctor* doc = new Doctor(Doctors->GetMaxSize(),fname,lname,age,gender,contact,pass,spec,fee);
+        Doctors->Add(doc);
         return 1;
     }
     cout << "Out Admin Add Doctor " << endl;
@@ -76,16 +77,15 @@ bool Admin::AddDoctors(const MyString& fname,const MyString& lname,const int& ag
 
 bool Admin::AddPatient(const MyString& fname,const MyString& lname,const int& age,const MyString& gender,const MyString& contact,const MyString& pass,const float& balance)
 {
-    if(Patients->GetSize() > 100)
+    if(*Patients > 100)
     {
         cout << "Patients Cannot Be Added!!! No Beds Avalible\n";
         return 1;
     }
     else
     {
-        (*Patients)[Patients->GetSize()] = new Patient(Patients->GetMaxSize(),fname,lname,age,gender,contact,pass,balance);
-        (*Patients)++;
-
+        Patient* pat = new Patient(Patients->GetMaxSize(),fname,lname,age,gender,contact,pass,balance);
+        Patients->Add(pat);
         return 0;
     }
 }
@@ -102,7 +102,7 @@ void Admin::Display() const
 
 bool Admin::RemoveDoctor(const int& doctorId)
 {
-    Doctors->RemoveById(doctorId);
+    Doctors->DeleteById(doctorId);
     cout << "Doctor Removed Successfully\n";
 
     return 1;
@@ -110,27 +110,26 @@ bool Admin::RemoveDoctor(const int& doctorId)
 
 bool Admin::DischargePatient(const int& Pid)
 {
-    Patients->RemoveById(Pid);
+    Patients->DeleteById(Pid);
     return 1;
 }
 
-int Admin::SavePerscription(Doctor* doctor,const int& appID,MyString Medicines[],const int& Medsize,const MyString& notes)
+int Admin::SavePrescription(Doctor* doctor,const int& appID,MyString Medicines[],const int& Medsize,const MyString& notes)
 {
     int Aindex = Appointments->GetIndex(appID);
     Appointment* app = (*Appointments)[Aindex];
     Patient* patient = app->GetPatient();
 
-    Perscription* Pers = nullptr;
+    Prescription* Pers = nullptr;
 
-    Pers = new Perscription(Perscriptions->GetMaxSize(),patient,doctor,app,Day::GetTodayDate(),Medicines,Medsize,notes);
+    Pers = new Prescription(Prescriptions->GetMaxSize(),patient,doctor,app,Day::GetTodayDate(),Medicines,Medsize,notes);
     
-    doctor->WritePerscription(Pers);
-    patient->AddPerscription(Pers);
+    doctor->WritePrescription(Pers);
+    patient->AddPrescription(Pers);
 
-    (*Perscriptions)[Perscriptions->GetSize()] = Pers;
-    (*Perscriptions)++;
+    (*Prescriptions).Add(Pers);
     
-    SortPerscriptionsAsending();
+    SortPrescriptionsAsending();
 
     return Pers->GetID();
 }
@@ -143,12 +142,30 @@ int Admin::SaveAppointment(Patient* patient,Doctor* doctor,TimeSlot& time,Day& d
     
     patient->Bookappointment(app);
     doctor->AddAppointment(app);
-    (*Appointments)[Appointments->GetSize()] = app;
-    (*Appointments)++;
+
+    Appointments->Add(app);
     
     SortAppointmentsDescending();
 
     return app->GetID();
+}
+
+bool Admin::CancelAppointment(Patient* Pat,const int& Aid)
+{
+    Pat->CancelAppointment(Aid);
+
+    int aindex = Appointments->GetIndex(Aid);
+    Appointment* app = (*Appointments)[aindex];
+
+    for(int i = 0;i < *Bills;i++)
+    {
+        if((*Bills)[i]->GetAppointment() == app)
+        {
+            Bills->DeleteByIndex(i);
+        }
+    }
+
+    Appointments->DeleteByIndex(aindex);
 }
 
 int Admin::SaveBill(Patient* patient,const int& Aid,Day& date,const float& amount)
@@ -162,9 +179,10 @@ int Admin::SaveBill(Patient* patient,const int& Aid,Day& date,const float& amoun
 
     patient->AddBill(bill);
 
-    (*Bills)[Bills->GetSize()] = bill;
-    (*Bills)++;
-    
+    Bills->Add(bill);
+
+    TodayRevenue += bill->GetAmount();
+
     return bill->GetID();
 }
 
@@ -177,7 +195,7 @@ ostream& operator<<(ostream& out,const Admin& admin)
 int Admin::GetTotalAppointmentsToday() const
 {
     int count = 0;
-    for (int i = 0; i < Appointments->GetSize(); i++)
+    for (int i = 0; i < *Appointments; i++)
     {
         if ((*Appointments)[i]->GetDate() == Day::GetTodayDate())
         {
@@ -188,10 +206,26 @@ int Admin::GetTotalAppointmentsToday() const
     return count;
 }
 
+int Admin::GetPatientUnpaidBillsCount(Patient* p)
+{
+    int PatientUnpaidBillsCount = 0;
+
+    for(int i = 0; i < *Bills;i++)
+    {
+        if(Validator::ValidateToLowerString("unpaid",(*Bills)[i]->GetPaymentStatus()) && p == (*Bills)[i]->GetPatient())
+        {
+            PatientUnpaidBillsCount++;
+        }
+    }
+
+    return PatientUnpaidBillsCount;
+
+}
+
 int Admin::GetUnpaidBillsCount() const
 {
     int count = 0;
-    for (int i = 0; i < Bills->GetSize(); i++)
+    for (int i = 0; i < *Bills; i++)
     {
         if (Validator::ValidateToLowerString("unpaid", (*Bills)[i]->GetPaymentStatus()))
         {
@@ -202,6 +236,80 @@ int Admin::GetUnpaidBillsCount() const
     return count;
 }
 
+float Admin::GetTodayRevenue()
+{
+    return TodayRevenue;
+}
+
+int Admin::GetAppointmentCountByStatus(const char* status)
+{
+    int Count = 0;
+
+    for(int i = 0;i < *Appointments;i++)
+    {
+        if(Validator::ValidateToLowerString(status,(*Appointments)[i]->GetAppointmentStatus()))
+        {
+            Count++;
+        }
+    }
+
+    return Count;
+}
+
+int Admin::GetDoctorAppointmentCount(Doctor* d, const char* status)
+{
+    int Count = 0;
+
+    for(int i = 0;i < *Appointments;i++)
+    {
+        if(Validator::ValidateToLowerString(status,(*Appointments)[i]->GetAppointmentStatus()) && (*Appointments)[i]->GetDoctor() == d)
+        {
+            Count++;
+        }
+    }
+
+    return Count;
+}
+
+float Admin::GetPatientTotalOwed(Patient* p)
+{
+    float PatientUnpaidBillsAmount = 0;
+
+    for(int i = 0; i < *Bills;i++)
+    {
+        if(Validator::ValidateToLowerString("unpaid",(*Bills)[i]->GetPaymentStatus()) && p == (*Bills)[i]->GetPatient())
+        {
+            PatientUnpaidBillsAmount += (*Bills)[i]->GetAmount();
+        }
+    }
+
+    return PatientUnpaidBillsAmount;
+}
+
+Storage<Patient>* Admin::GetPatientsWithUnpaidBills()
+{
+    Storage<Patient>* PatientsWithUnpaidBills = new Storage<Patient>;
+
+    for(int i = 0; i < *Bills;i++)
+    {
+        if(Validator::ValidateToLowerString("unpaid",(*Bills)[i]->GetPaymentStatus()))
+        {
+            if(!PatientsWithUnpaidBills->GetIndex((*Bills)[i]->GetPatient()->GetID()))
+            {
+                (*PatientsWithUnpaidBills)[PatientsWithUnpaidBills->GetSize()] = (*Bills)[i]->GetPatient();
+                (*PatientsWithUnpaidBills)++;    
+            }
+        }
+    }
+
+    return PatientsWithUnpaidBills;
+}
+
+Storage<Doctor>*  Admin::GetDoctors()
+{
+    return Doctors;
+}
+    
 int Admin::GetTotalSecurityBreaches() const
 {
     return SecurityBreach->GetSize();
@@ -209,7 +317,7 @@ int Admin::GetTotalSecurityBreaches() const
 
 void Admin::SortAppointmentsDescending()
 {
-    for (int i = 1; i < Appointments->GetSize(); i++)
+    for (int i = 1; i < *Appointments; i++)
     {
         Day key1 = (*Appointments)[i]->GetDate();
         TimeSlot key2 = (*Appointments)[i]->GetTime();
@@ -227,20 +335,20 @@ void Admin::SortAppointmentsDescending()
     }
 }
 
-void Admin::SortPerscriptionsAsending()
+void Admin::SortPrescriptionsAsending()
 {
-    for (int i = 1; i < (*Perscriptions).GetSize(); i++)
+    for (int i = 1; i < (*Prescriptions); i++)
     {
-        Day key = (*Perscriptions)[i]->GetDate();
-        Perscription* item = (*Perscriptions)[i];
+        Day key = (*Prescriptions)[i]->GetDate();
+        Prescription* item = (*Prescriptions)[i];
 
         int j = i - 1;
-        while(j >= 0 && ((*Perscriptions)[j]->GetDate() < key))
+        while(j >= 0 && ((*Prescriptions)[j]->GetDate() < key))
         {
-            (*Perscriptions)[j + 1] = (*Perscriptions)[j];
+            (*Prescriptions)[j + 1] = (*Prescriptions)[j];
             j--;
         }
-        (*Perscriptions)[j + 1] = item;
+        (*Prescriptions)[j + 1] = item;
     }
 }
 
@@ -260,5 +368,5 @@ Admin::~Admin()
     Doctors = nullptr;
     Bills = nullptr;
     Appointments = nullptr;
-    Perscriptions = nullptr;    
+    Prescriptions = nullptr;    
 }

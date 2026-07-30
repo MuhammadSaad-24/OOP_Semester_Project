@@ -103,7 +103,12 @@ MyString TimeSlot::GetString() const
 
 ostream& operator<<(ostream& out,const TimeSlot& time)
 {
-    out << time.Hour << ":" << time.Minute;
+    if(time.Hour >= 0 && time.Hour <= 9)
+        out << 0;
+    out << time.Hour << ":" ; 
+    if(time.Minute >= 0 && time.Minute <= 9)
+        out << 0;
+    out << time.Minute;
     
     return out;
 }

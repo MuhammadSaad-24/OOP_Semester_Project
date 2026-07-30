@@ -24,6 +24,8 @@ public:
     void SetPaymentStatus(const MyString&);
     MyString GetPaymentStatus() const;
     bool ComparePID(Patient* object);
+    friend bool operator==(const int& other,const Bill& o);
+    bool operator==(const int& other) const;
     Patient* GetPatient();
     Appointment* GetAppointment();
     friend ostream& operator<<(ostream&,const Bill&);

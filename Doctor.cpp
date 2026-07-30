@@ -56,15 +56,19 @@ Storage<Appointment>* Doctor::GetMyAppointments()
 Appointment* Doctor::GetAppointmentByID(const int& ID) const
 {
     int Aindex = appointments.GetIndex(ID);
+    if(Aindex)
+        return appointments[Aindex];
 
-    return appointments[Aindex];
+    return nullptr;
 }
 
-Perscription* Doctor::GetPerscriptionByID(const int& ID) const
+Prescription* Doctor::GetPrescriptionByID(const int& ID) const
 {
     int Pindex = prescriptions.GetIndex(ID);
+    if(Pindex)
+        return prescriptions[Pindex];
 
-    return prescriptions[Pindex];
+    return nullptr;
 }
 
 void Doctor::ChekAppointmentByID(const int& ID)
@@ -76,8 +80,8 @@ void Doctor::ChekAppointmentByID(const int& ID)
 
 bool Doctor::AddAppointment(Appointment* app)
 {   
-    appointments[appointments.GetSize()] = app;
-    appointments++;
+    appointments.Add(app);
+    
     return 1; 
 }
 
@@ -88,9 +92,24 @@ ostream& operator<<(ostream& out,const Doctor& doctor)
     return out;
 }
 
+bool Doctor::operator==(const Doctor* other) const
+{
+    return ID == other->ID;
+}
+
+bool operator==(const int& other,const Doctor& o)
+{
+    return o.ID == other;
+}
+
+bool Doctor::operator==(const int& other) const
+{
+    return ID == other;
+}
+
 bool Doctor::CheckPendingAppointments()
 {
-    for (int i = 0; i < appointments.GetSize(); i++)
+    for (int i = 0; i < appointments; i++)
     {
         if(Validator::ValidateToLowerString("pending",appointments[i]->GetAppointmentStatus()))
             return 1;
@@ -99,10 +118,10 @@ bool Doctor::CheckPendingAppointments()
     return 0;
 }
 
-bool Doctor::WritePerscription(Perscription* p)
+bool Doctor::WritePrescription(Prescription* p)
 {
-    prescriptions[prescriptions.GetSize()] = p;
-    prescriptions++;
+    prescriptions.Add(p);
+
     return 1;
 }
 
@@ -122,36 +141,21 @@ Doctor::~Doctor()
     appointments.RemoveAll();
 }
 
-void Doctor::RemoveAppointmentofPatient(const Patient* patient)
+void Doctor::CancelAppointment(const int& Aid)
 {
-    for (int i = 0; i < appointments.GetSize(); i++)
-    {
-        if (patient == appointments[i]->GetPatient())
-        {
-            appointments.ShiftData(i);
-            i--;
-        }
-        
-    }
-    
+    int Aindex = appointments.GetIndex(Aid);
+    appointments.ShiftData(Aindex);
 }
 
-void Doctor::RemovePerscriptionofPatient(const Patient* patient)
+void Doctor::RemovePrescription(const int& PersID)
 {
-    for (int i = 0; i < prescriptions.GetSize(); i++)
-    {
-        if(patient == prescriptions[i]->GetPatient())
-        {
-            prescriptions.ShiftData(i);
-            i--;
-        }
-    }
-    
+    int PersIndex = prescriptions.GetIndex(PersID);
+    prescriptions.ShiftData(PersIndex);
 }
 
 bool Doctor::IsSlotBooked(const TimeSlot& slot, const Day& day)
 {
-    for (int i = 0; i < appointments.GetSize(); i++)
+    for (int i = 0; i < appointments; i++)
     {
         Appointment* app = appointments[i];
 
@@ -175,12 +179,11 @@ Storage<TimeSlot>* Doctor::GetAvailableSlotsofDay(const Day& date)
         (*AvailableSlots)++;
     }
 
-    for (int i = 0; i < AvailableSlots->GetSize(); i++)
+    for (int i = 0; i < *AvailableSlots; i++)
     {
         if(IsSlotBooked(*(*AvailableSlots)[i],date))
         {
-            delete (*AvailableSlots)[i];
-            AvailableSlots->ShiftData(i);
+            AvailableSlots->DeleteByIndex(i);
             i--;
         }
     }

@@ -38,6 +38,8 @@ public:
     Patient* GetPatient();
     bool operator==(const Appointment* other) const;
     bool operator==(const Appointment& other) const;
+    friend bool operator==(const int& other,const Appointment& o);
+    bool operator==(const int& other) const;
     bool CompareDID(Doctor* object);
     bool ComparePID(Patient* object);
     ~Appointment();

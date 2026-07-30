@@ -5,7 +5,7 @@
 #include"MyString.h"
 #include<string>
 #include"Patient.h"
-#include"perscription.h"
+#include"Prescription.h"
 #include"SecurityLog.h"
 #include"FileNotFound.h"
 #include"admin.h"
@@ -83,12 +83,12 @@ public:
     int ShowPatientMenu(Patient* p);
     void ShowPatientInfoBar(Patient* p);
     Day ShowGettingDay();
-    bool ShowBookAppointment(Patient* p,Doctor* doctors,TimeSlot& time,Day& date);
+    int ShowBookAppointment(Storage<Doctor>&,Patient* p,TimeSlot& time,Day& date);
     TimeSlot ShowAvailableSlotsofDay(Storage<TimeSlot>* availableSlots, const MyString& doctorName, Day& date);
-    void ShowCancelAppointment(Patient* p);
+    bool ShowCancelAppointment(Patient* p);
     void ShowMyAppointments(Patient* p);
     void ShowMyBills( Patient* p);
-    void ShowPayBill( Patient* p);
+    bool ShowPayBill( Patient* p);
     void ShowMyMedicalHistory(Patient* p);
     void ShowTopUp(Patient* p);
     bool ShowPatientsPendingAppointments(Storage<Appointment>*);
@@ -96,9 +96,9 @@ public:
     int ShowDoctorMenu( Doctor* d);
     void ShowDoctorInfoBar(Doctor* d);
     void ShowTodayAppointments(Doctor* d);
-    void ShowMarkComplete(Doctor* d);
-    void ShowMarkNoShow(Doctor* d);
-    void ShowWritePrescription(Admin* admin, Doctor* d);
+    bool ShowMarkComplete(Doctor* d);
+    bool ShowMarkNoShow(Doctor* d);
+    bool ShowWritePrescription(Admin* admin, Doctor* d);
     void ShowDoctor(Doctor* d);
     bool ShowDoctorsBySpecialization(Storage<Doctor>& doctors, const MyString& specialization,float& y);
     void ShowPatientMedicalHistory(Doctor* d,Storage<Patient>& patients);
@@ -108,7 +108,7 @@ public:
     bool ShowAddDoctor(Storage<Doctor>& doctors, Admin* a);
     bool ShowAddPatient(Storage<Patient>& patients, Admin* a);
     int ShowDischargePatient(Storage<Patient>&);    
-    void ShowRemoveDoctor(Admin*,Storage<Doctor>&);
+    bool ShowRemoveDoctor(Admin*,Storage<Doctor>&);
     void ShowPatient (Patient*,float& y);
     void ShowDoctor (Doctor*, float& y);
     void ShowAppointment(Appointment*, float& y);

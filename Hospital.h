@@ -4,7 +4,7 @@
 #include"Person.h"
 #include"Patient.h"
 #include"Doctor.h"
-#include"perscription.h"
+#include"Prescription.h"
 #include"Template.h"
 #include"Validator.h"
 #include"InvalidInputException.h"
@@ -34,7 +34,7 @@ private:
     Storage<Patient> Patients;
     Storage<Appointment> Appointments;
     Storage<Bill> Bills;
-    Storage<Perscription> Perscriptions;
+    Storage<Prescription> Prescriptions;
     Storage<SecurityLog> SecurityBreach;
     Admin* admin;
     SFML_Linkage* Gui;
@@ -46,7 +46,7 @@ public:
     void LoadPatient();
     void LoadDoctor();
     void LoadAppointment(const int Aid,const int& Did,const int& Pid,Day&,TimeSlot&,const MyString status);
-    void LoadPerscription(const int PersId,const int& Aid,const int& Did,const int& Pid,const Day&,const MyString medicines[],const int&,const MyString& notes);
+    void LoadPrescription(const int PersId,const int& Aid,const int& Did,const int& Pid,const Day&,const MyString medicines[],const int&,const MyString& notes);
     void LoadBills(const int Bid,const int& aid,const int& Pid,const float& amount,const char* status,Day&);
     void LoadSecurityLog(const int& id,TimeSlot&,Day&,const int& userID,const MyString& userType,const MyString& status);
     void Login();    
@@ -54,7 +54,7 @@ public:
     void DoctorMenu(Doctor*);
     void AdminMenu();
     void SortAppointmentsDescending();
-    void SortPerscriptionsAsending();
+    void SortPrescriptionsAsending();
     ~Hospital();
 };
 #endif

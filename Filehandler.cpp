@@ -4,6 +4,7 @@
 
 #include<iostream>
 using namespace std;
+
 void Filehandler::GetWord(const char* line,char ExtractedWord[],int& start)
 {
     int i = 0;
@@ -17,6 +18,7 @@ void Filehandler::GetWord(const char* line,char ExtractedWord[],int& start)
     if(line[start] == ',' || line[start] == ' ')
         start++;
 }
+
 void Filehandler::GetSentence(const char* line,char Extractedline[],int& start)
 {
     //char Extractedline[20];
@@ -50,6 +52,7 @@ int Filehandler::GetInteger(const char* line,int& start)
 
     return ExtractedInteger;
 }
+
 float Filehandler::GetFloat(const char* line, int& start)
 {
     float ExtractedFloat = 0;
@@ -177,8 +180,7 @@ void Filehandler::LoadPatientRecord(Storage<Patient>& patient)
         GetWord(line,password,start);
         balance = GetFloat(line,start);
 
-        patient[i] = new Patient(id,fname,lname,age,gender,phoneNo,password,balance);
-        patient++;
+        patient.Add(new Patient(id,fname,lname,age,gender,phoneNo,password,balance));
     }
     file.close();
 }
@@ -223,8 +225,7 @@ void Filehandler::LoadDoctorRecord(Storage<Doctor>& doctors)
         GetWord(line,specialization,start);
         fees = GetFloat(line,start);
     
-        doctors[i] = new Doctor(id,fname,lname,age,gender,phoneNo,password,specialization,fees);
-        doctors++;
+        doctors.Add( new Doctor(id,fname,lname,age,gender,phoneNo,password,specialization,fees));
         
     }
     file.close();
@@ -288,12 +289,12 @@ void Filehandler::SaveAdminRecord(Admin*& admin)
 
 }
 
-void Filehandler::LoadPerscriptions(Hospital* hospital)
+void Filehandler::LoadPrescriptions(Hospital* hospital)
 {
-    file.open("perscription.txt",ios::in);
+    file.open("Prescription.txt",ios::in);
     
     if(!Validator::ValidateFile(file))
-        throw Filenotfound("perscription.txt");
+        throw Filenotfound("prescription.txt");
     
     char line[200];    
     int start = 0;
@@ -331,23 +332,23 @@ void Filehandler::LoadPerscriptions(Hospital* hospital)
 
         GetSentence(line,notes,start);
         
-        hospital->LoadPerscription(Persid,Aid,Did,Pid,Date,medicines,MedCount,notes);
+        hospital->LoadPrescription(Persid,Aid,Did,Pid,Date,medicines,MedCount,notes);
         
     }
     file.close();
      
 }
 
-void Filehandler::SavePerscriptions(Storage<Perscription>& Perscriptions)
+void Filehandler::SavePrescriptions(Storage<Prescription>& Prescriptions)
 {
-    file.open("perscription.txt",ios::out);
+    file.open("Prescription.txt",ios::out);
 
     if(!Validator::ValidateFile(file))
     {
-        throw Filenotfound("perscription.txt");
+        throw Filenotfound("prescription.txt");
     }
     
-    file << Perscriptions;
+    file << Prescriptions;
     file.close();
 
 }

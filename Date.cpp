@@ -72,24 +72,26 @@ Day Day::GetTodayDate()
 
     return todaydate;
 }
+
 Day Day::operator+(const int& days)
 {
-    Day newdate = *this;
 
-    newdate.Date += days;
-    if(newdate.Date > 30)
+    Date += days;
+
+    if(Date > 30)
     {
-        newdate.Date -= 30;
-        newdate.Month++;
+        Date = 1;
+        Month++;
     }
-    if (newdate.Month > 12)
+    if (Month > 12)
     {
-        newdate.Month = 1;
-        newdate.Year++;
+        Month = 1;
+        Year++;
     }
     
-    return newdate;
+    return *this;
 }
+
 bool Day::operator==(const Day& other) const
 {
     return Month == other.Month && Date == other.Date && Year == other.Year;
@@ -138,10 +140,22 @@ MyString Day::GetString()
     char buf[16];
     snprintf(buf, 16, "%02d-%02d-%04d", Date, Month, Year);
     return MyString(buf);
+
 }
+
 ostream& operator<<(ostream& out,const Day& date)
 {
-    out << date.Date << "/" << date.Month << "/" << date.Year;
+    if(date.Date >= 0 && date.Date <= 9)
+        out << 0;
+    out << date.Date << "/";
+    
+    if(date.Month >= 0 && date.Month <= 9)
+        out << 0;
+    out << date.Month << "/";
+    
+    if(date.Month >= 0 && date.Month <= 9)
+        out << 0;
+    out << date.Year;
     
     return out;
 }
