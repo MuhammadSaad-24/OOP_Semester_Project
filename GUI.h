@@ -85,7 +85,7 @@ public:
     Day ShowGettingDay();
     int ShowBookAppointment(Storage<Doctor>&,Patient* p,TimeSlot& time,Day& date);
     TimeSlot ShowAvailableSlotsofDay(Storage<TimeSlot>* availableSlots, const MyString& doctorName, Day& date);
-    bool ShowCancelAppointment(Patient* p);
+    int ShowCancelAppointment(Patient* p);
     void ShowMyAppointments(Patient* p);
     void ShowMyBills( Patient* p);
     bool ShowPayBill( Patient* p);
@@ -102,7 +102,7 @@ public:
     void ShowDoctor(Doctor* d);
     bool ShowDoctorsBySpecialization(Storage<Doctor>& doctors, const MyString& specialization,float& y);
     void ShowPatientMedicalHistory(Doctor* d,Storage<Patient>& patients);
-
+    void ShowDoctorSummaryBox(Doctor*);
     // admin menus
     int ShowAdminMenu( Admin* a);
     bool ShowAddDoctor(Storage<Doctor>& doctors, Admin* a);

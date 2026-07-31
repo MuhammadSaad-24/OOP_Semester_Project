@@ -46,7 +46,6 @@ public:
     int GetTotalAppointmentsToday() const;
     int GetUnpaidBillsCount() const;
     int GetTotalSecurityBreaches() const;
-    bool CancelAppointment(Patient* Pat,const int& AiD);
     void SetPrescriptions(Storage<Prescription>*);
     void SetAppointments(Storage<Appointment>*);
     void SetBills(Storage<Bill>*);

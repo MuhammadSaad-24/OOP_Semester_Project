@@ -1,4 +1,4 @@
-1,Muhammad Saad,19,Male,03452178651,saad-24,25000
+1,Muhammad Saad,19,Male,03452178651,saad-24,24500
 2,Abdul Wahab,27,Male,03074130956,abdulwahab,100000
 3,Abdul Ghafoor,55,Male,03074118990,abdulghafoor,100000
 4,Khawar Ghafoor,50,Female,03217865897,khawar,50000

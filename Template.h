@@ -22,7 +22,7 @@ public:
     Storage(Storage<Type>&);
     void Add(Type*);//to add element
     void DeleteByIndex(const int& );//to delete a element 
-    bool DeleteById(const int& ID); 
+    void DeleteById(const int& ID); 
     bool operator<(const int&);//to check size of array less than
     bool operator>(const int&);//to check size of array greater than 
     template <typename T>
@@ -104,7 +104,7 @@ void Storage<Type>::Add(Type* another)
 }
 
 template <typename Type>
-void Storage<Type>::DeleteByIndex(const int& id)//Delete by ID
+void Storage<Type>::DeleteById(const int& id) //Delete by ID
 {
     int Index = GetIndex(id);
     if(Index)
@@ -308,7 +308,7 @@ void Storage<Type>::ShiftData(int start)
 template <typename Type>
 void Storage<Type>::RemoveAll()
 {
-    for(int i = 0;i < size;)
+    for(int i = 0;i < size;i++)
     {
         if(data[i] != nullptr)
             data[i] = nullptr;

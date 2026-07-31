@@ -153,8 +153,6 @@ ostream& operator<<(ostream& out,const Day& date)
         out << 0;
     out << date.Month << "/";
     
-    if(date.Month >= 0 && date.Month <= 9)
-        out << 0;
     out << date.Year;
     
     return out;

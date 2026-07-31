@@ -42,7 +42,7 @@ MediCore/
 │   ├── admin.h / .cpp           ← Admin user
 │   ├── appointment.h / .cpp     ← Appointment entity
 │   ├── Bill.h / .cpp            ← Billing entity
-│   ├── perscription.h / .cpp    ← Prescription entity
+│   ├── prescription.h / .cpp    ← Prescription entity
 │   ├── Name.h / .cpp            ← Name helper
 │   ├── Address.h / .cpp         ← Address helper
 │   ├── Date.h / .cpp            ← Date helper

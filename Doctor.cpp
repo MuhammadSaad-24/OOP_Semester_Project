@@ -141,12 +141,6 @@ Doctor::~Doctor()
     appointments.RemoveAll();
 }
 
-void Doctor::CancelAppointment(const int& Aid)
-{
-    int Aindex = appointments.GetIndex(Aid);
-    appointments.ShiftData(Aindex);
-}
-
 void Doctor::RemovePrescription(const int& PersID)
 {
     int PersIndex = prescriptions.GetIndex(PersID);

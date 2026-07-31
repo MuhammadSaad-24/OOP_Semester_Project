@@ -25,7 +25,7 @@
                 "${workspaceFolder}/main.cpp",
                 "${workspaceFolder}/Name.cpp",
                 "${workspaceFolder}/Patient.cpp",
-                "${workspaceFolder}/perscription.cpp",
+                "${workspaceFolder}/Prescription.cpp",
                 "${workspaceFolder}/Person.cpp",
                 "${workspaceFolder}/SecurityLog.cpp",
                 "${workspaceFolder}/SlotUnavailableException.cpp",

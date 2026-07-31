@@ -38,7 +38,6 @@ public:
     void ChekAppointmentByID(const int& Aid);
     bool AddAppointment(Appointment*);
     bool CheckPendingAppointments();
-    void CancelAppointment(const int& Aid);
     void RemovePrescription(const int& Persid);
     friend ostream& operator<<(ostream&,const Doctor&);
     bool WritePrescription(Prescription*);

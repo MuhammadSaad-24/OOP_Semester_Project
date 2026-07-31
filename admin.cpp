@@ -150,24 +150,6 @@ int Admin::SaveAppointment(Patient* patient,Doctor* doctor,TimeSlot& time,Day& d
     return app->GetID();
 }
 
-bool Admin::CancelAppointment(Patient* Pat,const int& Aid)
-{
-    Pat->CancelAppointment(Aid);
-
-    int aindex = Appointments->GetIndex(Aid);
-    Appointment* app = (*Appointments)[aindex];
-
-    for(int i = 0;i < *Bills;i++)
-    {
-        if((*Bills)[i]->GetAppointment() == app)
-        {
-            Bills->DeleteByIndex(i);
-        }
-    }
-
-    Appointments->DeleteByIndex(aindex);
-}
-
 int Admin::SaveBill(Patient* patient,const int& Aid,Day& date,const float& amount)
 {
     Bill* bill = nullptr;

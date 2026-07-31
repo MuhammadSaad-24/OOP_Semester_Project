@@ -151,7 +151,6 @@ TimeSlot Filehandler::GetTime(const char* line,int& start)
     return time;
 }
 
-
 void Filehandler::LoadPatientRecord(Storage<Patient>& patient)
 {
     file.open("patient.txt",ios::in);
@@ -291,7 +290,7 @@ void Filehandler::SaveAdminRecord(Admin*& admin)
 
 void Filehandler::LoadPrescriptions(Hospital* hospital)
 {
-    file.open("Prescription.txt",ios::in);
+    file.open("prescription.txt",ios::in);
     
     if(!Validator::ValidateFile(file))
         throw Filenotfound("prescription.txt");
@@ -341,7 +340,7 @@ void Filehandler::LoadPrescriptions(Hospital* hospital)
 
 void Filehandler::SavePrescriptions(Storage<Prescription>& Prescriptions)
 {
-    file.open("Prescription.txt",ios::out);
+    file.open("prescription.txt",ios::out);
 
     if(!Validator::ValidateFile(file))
     {

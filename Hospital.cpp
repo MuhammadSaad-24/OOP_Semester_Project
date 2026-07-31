@@ -3,6 +3,7 @@
 using namespace std;
 
 int Hospital::count = 0;
+
 Hospital* Hospital::Instance = nullptr;
 
 Hospital::Hospital(SFML_Linkage& G)
@@ -185,7 +186,7 @@ void Hospital::Login()
         
                         int sindex = SecurityBreach.GetIndex(id);
 
-                        if(sindex)
+                        if(sindex > 0)
                         {
                             if (SecurityBreach[sindex]->GetUserID() ==  Patients[pindex]->GetID() && SecurityBreach[sindex]->GetUserType() == "Patient")
                             {
@@ -250,7 +251,7 @@ void Hospital::Login()
     
                         int sindex = SecurityBreach.GetIndex(id);
     
-                        if (sindex && SecurityBreach[sindex]->GetUserID() ==  Doctors[dindex]->GetID() && SecurityBreach[sindex]->GetUserType() == "Doctor")
+                        if (sindex > 0 && SecurityBreach[sindex]->GetUserID() ==  Doctors[dindex]->GetID() && SecurityBreach[sindex]->GetUserType() == "Doctor")
                         {
                             if (Day::GetTodayDate() < SecurityBreach[sindex]->GetDate() + 3)
                             {   
@@ -312,7 +313,7 @@ void Hospital::Login()
     
                     int sindex = SecurityBreach.GetIndex(id);
                     
-                    if (sindex && SecurityBreach[sindex]->GetUserID() ==  admin->GetID() && SecurityBreach[sindex]->GetUserType() == "Admin")
+                    if (sindex > 0 && SecurityBreach[sindex]->GetUserID() ==  admin->GetID() && SecurityBreach[sindex]->GetUserType() == "Admin")
                     {
                         if (Day::GetTodayDate() < SecurityBreach[sindex]->GetDate() + 3)
                         {
@@ -495,7 +496,9 @@ void Hospital::PatientMenu(Patient* patient)
             {
                 flag = Gui->ShowCancelAppointment(patient);
                 if(flag)
-                HospitalRecord.SaveAppointments(Appointments);
+                {
+                    HospitalRecord.SaveAppointments(Appointments);
+                }
             
                 break;
             }

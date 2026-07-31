@@ -434,6 +434,7 @@ bool SFML_Linkage::ShowLogin(const string& role, int& outID, string& outPassword
         ShowError("Too many failed attempts.");
         return false;
     }
+
     return true;
 }
 
@@ -746,7 +747,7 @@ TimeSlot SFML_Linkage::ShowAvailableSlotsofDay(Storage<TimeSlot>* availableSlots
 //  BOOK APPOINTMENT
 // ─────────────────────────────────────────────
 
-int SFML_Linkage::ShowBookAppointment(Storage<Doctor>& Doctors, Patient* patient, TimeSlot& time, Day& date)
+int SFML_Linkage::ShowBookAppointment(Storage<Doctor>& Doctors, Patient* patient,TimeSlot& time, Day& date)
 {
     int  count  = 0;
     bool flag   = true;
@@ -754,44 +755,17 @@ int SFML_Linkage::ShowBookAppointment(Storage<Doctor>& Doctors, Patient* patient
     float y     = 155;
 
     // ── Step 1: Get Specialization ───────────
-    // custom input loop — redraws header every frame
-    string spec  = "";
-    bool   sdone = false;
+    
+    window.clear(bgColor);
+    DrawHeader("Book Appointment", "Step 1 of 3 — Select Specialization");
+    ShowPatientInfoBar(patient);
 
-    while (window.isOpen() && !sdone)
-    {
-        Event event;
-        while (window.pollEvent(event))
-        {
-            if (event.type == Event::Closed) window.close();
-            if (event.type == Event::TextEntered)
-            {
-                if      (event.text.unicode == 8  && !spec.empty()) spec.pop_back();
-                else if (event.text.unicode == 13) sdone = true;
-                else if (event.text.unicode == 27) return 0;
-                else if (event.text.unicode < 128)
-                    spec += static_cast<char>(event.text.unicode);
-            }
-        }
+    DrawRect(130, 160, 1660, 60, Color(15, 35, 60), 1, accentColor);
+    DrawText("Enter the specialization of the doctor you want to see.", 150, 178, 17, subTextColor);
+    window.display();
 
-        // full redraw every frame — no ghost from patient menu
-        window.clear(bgColor);
-        DrawHeader("Book Appointment", "Step 1 of 3 — Select Specialization");
-        ShowPatientInfoBar(patient);
-
-        DrawRect(130, 160, 1660, 60, Color(15, 35, 60), 1, accentColor);
-        DrawText("Enter the specialization of the doctor you want to see.", 150, 178, 17, subTextColor);
-
-        DrawText("Enter Doctor's Specialization:", 680, 310, 22, accentColor);
-        DrawRect(680, 350, 620, 50, Color(30, 45, 70), 2, accentColor);
-        DrawText(spec + "|", 694, 360, 22, textColor);
-        DrawText("Enter = confirm     Esc = cancel", 680, 412, 16, subTextColor);
-
-        window.display();
-    }
-
-    if (spec.empty()) return 0;
-    MyString Specialization = spec;
+    string    spec = GetTextInput("Enter Doctor's Specialization:", 680, 290);
+    MyString  Specialization = spec;
 
     // ── Step 2: Select Doctor ────────────────
     count = 0;
@@ -804,59 +778,21 @@ int SFML_Linkage::ShowBookAppointment(Storage<Doctor>& Doctors, Patient* patient
         DrawHeader("Book Appointment", "Step 2 of 3 — Select Doctor");
         ShowPatientInfoBar(patient);
 
+        // show matching doctors
         bool found = ShowDoctorsBySpecialization(Doctors, Specialization, y);
 
         if (!found)
         {
-            ShowError("No doctors found for: " + spec);
+            ShowError("No doctors found for specialization: " + spec);
             return 0;
         }
 
+        // input area below the list
         DrawRect(130, y + 40, 1660, 60, Color(15, 35, 60), 1, accentColor);
-        DrawText("Enter the Doctor ID from the list above.",
-                 150, y + 55, 17, subTextColor);
+        DrawText("Enter the Doctor ID from the list above to book your appointment.", 150, y + 55, 17, subTextColor);
         window.display();
 
-        // custom int input loop — redraws every frame
-        string  didStr = "";
-        bool    idDone = false;
-
-        while (window.isOpen() && !idDone)
-        {
-            Event event;
-            while (window.pollEvent(event))
-            {
-                if (event.type == Event::Closed) window.close();
-                if (event.type == Event::TextEntered)
-                {
-                    if      (event.text.unicode == 8  && !didStr.empty()) didStr.pop_back();
-                    else if (event.text.unicode == 13 && !didStr.empty()) idDone = true;
-                    else if (event.text.unicode >= 48 && event.text.unicode <= 57)
-                        didStr += static_cast<char>(event.text.unicode);
-                }
-            }
-
-            window.clear(bgColor);
-            DrawHeader("Book Appointment", "Step 2 of 3 — Select Doctor");
-            ShowPatientInfoBar(patient);
-
-            // redraw doctor list
-            float ty = 155;
-            ShowDoctorsBySpecialization(Doctors, Specialization, ty);
-
-            DrawRect(130, ty + 40, 1660, 60, Color(15, 35, 60), 1, accentColor);
-            DrawText("Enter the Doctor ID from the list above.",
-                     150, ty + 55, 17, subTextColor);
-
-            DrawText("Doctor ID:", 680, ty + 130, 22, accentColor);
-            DrawRect(680, ty + 166, 380, 50, Color(30, 45, 70), 2, accentColor);
-            DrawText(didStr + "|", 694, ty + 176, 22, textColor);
-            DrawText("Numbers only.  Enter = confirm", 680, ty + 228, 16, subTextColor);
-
-            window.display();
-        }
-
-        Did    = atoi(didStr.c_str());
+        Did    = GetIntInput("Enter Doctor ID:", 680, y + 140);
         Dindex = -1;
         flag   = true;
 
@@ -867,8 +803,7 @@ int SFML_Linkage::ShowBookAppointment(Storage<Doctor>& Doctors, Patient* patient
 
             Dindex = Doctors.GetIndex(Did);
 
-            if (!Validator::ValidateToLowerString(Specialization,
-                                                   Doctors[Dindex]->GetSpecialization()))
+            if (!Validator::ValidateToLowerString(Specialization,Doctors[Dindex]->GetSpecialization()))
                 throw Invalidinput("This doctor does not have the required specialization.");
         }
         catch (Hospitalexception& a)
@@ -893,102 +828,71 @@ int SFML_Linkage::ShowBookAppointment(Storage<Doctor>& Doctors, Patient* patient
     do
     {
         flag = true;
+        window.clear(bgColor);
+        DrawHeader("Book Appointment", "Step 3 of 3 — Choose Date & Time");
+        ShowPatientInfoBar(patient);
+        ShowDoctorSummaryBox(doctor);
+        DrawText("Your Balance: PKR " + to_string((int)patient->GetBalance()), 950, 232, 17, patient->GetBalance() >= doctor->GetFee() ? successColor : errorColor);
+
+        DrawRect(130, 270, 1660, 55, Color(15, 35, 60), 1, accentColor);
+        DrawText("Enter appointment date  (DD / MM / YYYY):", 150, 285, 17, subTextColor);
+        window.display();
+
         try
         {
-            // day input
-            string dayStr = "";
-            bool   done   = false;
-            while (window.isOpen() && !done)
-            {
-                Event event;
-                while (window.pollEvent(event))
-                {
-                    if (event.type == Event::Closed) window.close();
-                    if (event.type == Event::TextEntered)
-                    {
-                        if      (event.text.unicode == 8  && !dayStr.empty()) dayStr.pop_back();
-                        else if (event.text.unicode == 13 && !dayStr.empty()) done = true;
-                        else if (event.text.unicode >= 48 && event.text.unicode <= 57)
-                            dayStr += static_cast<char>(event.text.unicode);
-                    }
-                }
-                window.clear(bgColor);
-                DrawHeader("Book Appointment", "Step 3 of 3 — Choose Date");
-                ShowPatientInfoBar(patient);
-                DrawRect(130, 160, 780, 90, panelColor, 1, accentColor);
-                DrawText("Dr. " + doctor->GetName(), 150, 170, 22, textColor);
-                DrawText(doctor->GetSpecialization(), 150, 200, 18, accentColor);
-                DrawRect(930, 160, 860, 90, panelColor, 1, accentColor);
-                DrawText("Fee: PKR " + to_string((int)doctor->GetFee()), 950, 185, 24, successColor);
-                DrawText("Enter Day (DD):", 280, 330, 22, accentColor);
-                DrawRect(280, 366, 260, 50, Color(30,45,70), 2, accentColor);
-                DrawText(dayStr + "|", 294, 376, 22, textColor);
-                window.display();
-            }
+            // get day
+            int dat  = GetIntInput("Day   (DD):", 280, 380);
 
-            // month input
-            string monStr = "";
-            done = false;
-            while (window.isOpen() && !done)
-            {
-                Event event;
-                while (window.pollEvent(event))
-                {
-                    if (event.type == Event::Closed) window.close();
-                    if (event.type == Event::TextEntered)
-                    {
-                        if      (event.text.unicode == 8  && !monStr.empty()) monStr.pop_back();
-                        else if (event.text.unicode == 13 && !monStr.empty()) done = true;
-                        else if (event.text.unicode >= 48 && event.text.unicode <= 57)
-                            monStr += static_cast<char>(event.text.unicode);
-                    }
-                }
-                window.clear(bgColor);
-                DrawHeader("Book Appointment", "Step 3 of 3 — Choose Date");
-                ShowPatientInfoBar(patient);
-                DrawRect(130, 160, 780, 90, panelColor, 1, accentColor);
-                DrawText("Dr. " + doctor->GetName(), 150, 170, 22, textColor);
-                DrawRect(930, 160, 860, 90, panelColor, 1, accentColor);
-                DrawText("Fee: PKR " + to_string((int)doctor->GetFee()), 950, 185, 24, successColor);
-                DrawText("Day: " + dayStr, 280, 330, 20, subTextColor);
-                DrawText("Enter Month (MM):", 700, 330, 22, accentColor);
-                DrawRect(700, 366, 260, 50, Color(30,45,70), 2, accentColor);
-                DrawText(monStr + "|", 714, 376, 22, textColor);
-                window.display();
-            }
+            window.clear(bgColor);
+            DrawHeader("Book Appointment", "Step 3 of 3 — Choose Date & Time");
+            ShowPatientInfoBar(patient);
+                
+            ShowDoctorSummaryBox(doctor);
+            DrawText("Your Balance: PKR " + to_string((int)patient->GetBalance()), 950, 232, 17, patient->GetBalance() >= doctor->GetFee() ? successColor : errorColor);
+            DrawRect(130, 270, 1660, 55, Color(15, 35, 60), 1, accentColor);
+            DrawText("Enter appointment date  (DD / MM / YYYY):", 150, 285, 17, subTextColor);
+            
+            DrawText("Day   (DD)",280,380, 22, accentColor);
+            DrawRect(280,416,380,50,Color(30, 45, 70), 2, accentColor);
+            if(dat > 9)
+                DrawText(to_string(dat), 295,428, 22, textColor);
+            else
+                DrawText('0' + to_string(dat), 295,428, 22, textColor);
 
-            // year input
-            string yearStr = "";
-            done = false;
-            while (window.isOpen() && !done)
-            {
-                Event event;
-                while (window.pollEvent(event))
-                {
-                    if (event.type == Event::Closed) window.close();
-                    if (event.type == Event::TextEntered)
-                    {
-                        if      (event.text.unicode == 8  && !yearStr.empty()) yearStr.pop_back();
-                        else if (event.text.unicode == 13 && !yearStr.empty()) done = true;
-                        else if (event.text.unicode >= 48 && event.text.unicode <= 57)
-                            yearStr += static_cast<char>(event.text.unicode);
-                    }
-                }
-                window.clear(bgColor);
-                DrawHeader("Book Appointment", "Step 3 of 3 — Choose Date");
-                ShowPatientInfoBar(patient);
-                DrawRect(130, 160, 780, 90, panelColor, 1, accentColor);
-                DrawText("Dr. " + doctor->GetName(), 150, 170, 22, textColor);
-                DrawRect(930, 160, 860, 90, panelColor, 1, accentColor);
-                DrawText("Fee: PKR " + to_string((int)doctor->GetFee()), 950, 185, 24, successColor);
-                DrawText("Day: " + dayStr + "   Month: " + monStr, 280, 330, 20, subTextColor);
-                DrawText("Enter Year (YYYY):", 1120, 330, 22, accentColor);
-                DrawRect(1120, 366, 300, 50, Color(30,45,70), 2, accentColor);
-                DrawText(yearStr + "|", 1134, 376, 22, textColor);
-                window.display();
-            }
+            window.display();
 
-            date = Day(atoi(dayStr.c_str()), atoi(monStr.c_str()), atoi(yearStr.c_str()));
+            int mon  = GetIntInput("Month (MM):", 700, 380);
+
+            window.clear(bgColor);
+            DrawHeader("Book Appointment", "Step 3 of 3 — Choose Date & Time");
+            ShowPatientInfoBar(patient);
+
+            ShowDoctorSummaryBox(doctor);
+            DrawText("Your Balance: PKR " + to_string((int)patient->GetBalance()), 950, 232, 17, patient->GetBalance() >= doctor->GetFee() ? successColor : errorColor);
+
+            DrawRect(130, 270, 1660, 55, Color(15, 35, 60), 1, accentColor);
+            DrawText("Enter appointment date  (DD / MM / YYYY):", 150, 285, 17, subTextColor);
+            
+            DrawText("Day   (DD)",280,380, 22, accentColor);
+            DrawRect(280,416,380,50,Color(30, 45, 70), 2, accentColor);
+            
+            if(dat > 9)
+                DrawText(to_string(dat), 295,428, 22, textColor);
+            else
+                DrawText('0' + to_string(dat), 295,428, 22, textColor);
+
+            DrawText("Month   (MM)",700,380, 22, accentColor);
+            DrawRect(700,416,380,50,Color(30, 45, 70), 2, accentColor);
+            if(mon > 9)
+                DrawText(to_string(mon), 712 ,428, 22, textColor);
+            else
+                DrawText('0' + to_string(mon), 712 ,428, 22, textColor);
+
+            window.display();
+
+            int year = GetIntInput("Year (YYYY):", 1120, 380);
+
+            date = Day(dat, mon, year);
             if (!Validator::ValidateDate(date))
                 throw Invalidinput("Invalid date. Please enter a valid future date.");
         }
@@ -1043,6 +947,57 @@ int SFML_Linkage::ShowBookAppointment(Storage<Doctor>& Doctors, Patient* patient
     }
 
     // ── Final Confirm ────────────────────────
+    window.clear(bgColor);
+    DrawHeader("Book Appointment", "Confirm Your Booking");
+    ShowPatientInfoBar(patient);
+
+    // booking summary card
+    float cX = 380, cY = 180, cW = 1160, cH = 400;
+    DrawRect(cX+5, cY+5, cW, cH, Color(0,0,0,80));
+    DrawRect(cX, cY, cW, cH, panelColor, 2, accentColor);
+
+    // card header
+    DrawRect(cX, cY, cW, 56, Color(15, 60, 100));
+    DrawText("Appointment Summary", cX+24, cY+16, 22, Color::White);
+
+    cY += 56;
+    DrawRect(cX, cY, cW, 56, Color(235,240,250,20));
+    DrawText("Doctor:",  cX+24, cY+8,  16, subTextColor);
+    DrawText("Dr. " + doctor->GetName(), cX+24, cY+28, 22, textColor);
+    DrawText(doctor->GetSpecialization(), cX+600, cY+28, 20, accentColor);
+
+    cY += 56;
+    DrawRect(cX, cY, cW, 56, Color(20,35,55));
+    DrawText("Date:",    cX+24, cY+8, 16, subTextColor);
+    DrawText(date.GetString(), cX+24, cY+28, 22, textColor);
+    DrawText("Time: " + time.GetString(), cX+600, cY+28, 22, accentColor);
+
+    cY += 56;
+    DrawRect(cX, cY, cW, 56, Color(235,240,250,20));
+    DrawText("Patient:", cX+24, cY+8, 16, subTextColor);
+    DrawText(patient->GetName(), cX+24, cY+28, 22, textColor);
+    DrawText("ID: " + to_string(patient->GetID()), cX+600, cY+28, 20, subTextColor);
+
+    cY += 56;
+    DrawRect(cX, cY, cW, 56, Color(0,60,40));
+    DrawText("Fee:",     cX+24, cY+8, 16, subTextColor);
+    DrawText("PKR " + to_string((int)doctor->GetFee()), cX+24, cY+28, 26, successColor);
+    DrawText("Balance : PKR " + to_string((int)(patient->GetBalance())),cX+600, cY+28, 20, subTextColor);
+
+    // confirm / cancel buttons
+    float btnY = cY + 100;
+    Color confCol = IsMouseOver(480, btnY, 340, 66) ? Color(0,180,120) : Color(0,140,90);
+    Color cancCol = IsMouseOver(1100, btnY, 300, 66) ? Color(180,40,40) : Color(130,30,30);
+
+    DrawRect(483, btnY+4, 340, 66, Color(0,0,0,60));
+    DrawRect(480, btnY, 340, 66, confCol, 2, successColor);
+    DrawButton("Confirm Booking", 480, btnY, 340, 66, confCol);
+    DrawButton("Cancel",         1100, btnY, 300, 66, cancCol);
+
+    DrawCenteredText("Y = Confirm   N = Cancel", btnY + 82, 16, subTextColor);
+    window.display();
+
+    // wait for response
     bool waiting = true;
     while (window.isOpen() && waiting)
     {
@@ -1050,59 +1005,23 @@ int SFML_Linkage::ShowBookAppointment(Storage<Doctor>& Doctors, Patient* patient
         while (window.pollEvent(event))
         {
             if (event.type == Event::Closed) window.close();
+
             if (event.type == Event::KeyPressed)
             {
-                if (event.key.code == Keyboard::Y) return Did;
+                if (event.key.code == Keyboard::Y)
+                    return Did;
                 if (event.key.code == Keyboard::N ||
                     event.key.code == Keyboard::Escape)
                 { waiting = false; return 0; }
             }
             if (event.type == Event::MouseButtonPressed)
             {
-                if (IsMouseOver(480, 780, 340, 66)) return Did;
-                if (IsMouseOver(1100, 780, 300, 66)){ waiting = false; return 0; }
+                if (IsMouseOver(480, btnY, 340, 66))
+                    return Did;
+                if (IsMouseOver(1100, btnY, 300, 66))
+                { waiting = false; return 0; }
             }
         }
-
-        window.clear(bgColor);
-        DrawHeader("Book Appointment", "Confirm Your Booking");
-        ShowPatientInfoBar(patient);
-
-        float cX = 380, cY = 200, cW = 1160;
-        DrawRect(cX+5, cY+5, cW, 360, Color(0,0,0,80));
-        DrawRect(cX, cY, cW, 360, panelColor, 2, accentColor);
-        DrawRect(cX, cY, cW, 56, Color(15,60,100));
-        DrawText("Appointment Summary", cX+24, cY+16, 22, Color::White);
-        cY += 56;
-
-        DrawRect(cX, cY, cW, 56, Color(20,35,55));
-        DrawText("Doctor:", cX+24, cY+8, 16, subTextColor);
-        DrawText("Dr. " + doctor->GetName(), cX+24, cY+28, 22, textColor);
-        DrawText(doctor->GetSpecialization(), cX+600, cY+28, 20, accentColor);
-        cY += 56;
-
-        DrawRect(cX, cY, cW, 56, Color(235,240,250,20));
-        DrawText("Date:", cX+24, cY+8, 16, subTextColor);
-        DrawText(date.GetString(), cX+24, cY+28, 22, textColor);
-        DrawText("Time: " + time.GetString(), cX+600, cY+28, 22, accentColor);
-        cY += 56;
-
-        DrawRect(cX, cY, cW, 56, Color(0,60,40));
-        DrawText("Fee:", cX+24, cY+8, 16, subTextColor);
-        DrawText("PKR " + to_string((int)doctor->GetFee()), cX+24, cY+28, 26, successColor);
-        DrawText("Remaining: PKR " + to_string((int)(patient->GetBalance() - doctor->GetFee())), cX+600, cY+28, 20, subTextColor);
-
-        float btnY = 780;
-        Color confCol = IsMouseOver(480, btnY, 340, 66)
-                      ? Color(0,180,120) : Color(0,140,90);
-        Color cancCol = IsMouseOver(1100, btnY, 300, 66)
-                      ? Color(180,40,40) : Color(130,30,30);
-
-        DrawButton("Confirm Booking", 480, btnY, 340, 66, confCol);
-        DrawButton("Cancel",         1100, btnY, 300, 66, cancCol);
-        DrawCenteredText("Y = Confirm   N = Cancel", btnY + 82, 16, subTextColor);
-
-        window.display();
     }
     return 0;
 }
@@ -1111,25 +1030,28 @@ int SFML_Linkage::ShowBookAppointment(Storage<Doctor>& Doctors, Patient* patient
 //  CANCEL APPOINTMENT
 // ─────────────────────────────────────────────
 
-bool SFML_Linkage::ShowCancelAppointment(Patient* p)
+int SFML_Linkage::ShowCancelAppointment(Patient* p)
 {
     int  count = 0, id, Aindex;
     bool flag  = true;
-
-    window.clear(bgColor);
-    DrawHeader("Cancel Appointment");
-    ShowPatientInfoBar(p);
-
     Storage<Appointment>* appointments = p->GetMyAppointments();
-    bool hasPending = ShowPatientsPendingAppointments(appointments);
-
-    if (!hasPending) return false;
 
     do
     {
         flag = true;
         try
         {
+            window.clear(bgColor);
+            DrawHeader("Cancel Appointment");
+            ShowPatientInfoBar(p);
+        
+            bool hasPending = ShowPatientsPendingAppointments(appointments);
+        
+            if (!hasPending)
+            {
+                return 0;
+            }
+                    
             id = GetIntInput("Enter Appointment ID to cancel:", 130, 500);
 
             if (!Validator::ValidateIDinData(id, *appointments))
@@ -1146,8 +1068,10 @@ bool SFML_Linkage::ShowCancelAppointment(Patient* p)
 
     if (ShowConfirm("Cancel appointment ID: " + to_string(id) + "?"))
     {
-        p->CancelAppointment(id);
-        ShowSuccess("Appointment cancelled. Fee refunded to your balance.");
+        if(!p->CancelAppointment(id))
+            ShowSuccess("Appointment cancelled.");
+        else
+            ShowSuccess("Appointment cancelled. Fee Refunded");
         return true;
     }
     return false;
@@ -1177,9 +1101,9 @@ void SFML_Linkage::ShowMyBills(Patient* p)
     DrawRect(70, y, 1780, 36, Color(0,80,120));
     DrawText("Bill ID",        80,  y+9, 17, accentColor);
     DrawText("Patient",       250,  y+9, 17, accentColor);
-    DrawText("Amount (PKR)",  600,  y+9, 17, accentColor);
-    DrawText("Status",        900,  y+9, 17, accentColor);
-    DrawText("Date",         1200,  y+9, 17, accentColor);
+    DrawText("Amount (PKR)",  700,  y+9, 17, accentColor);
+    DrawText("Status",        1000,  y+9, 17, accentColor);
+    DrawText("Date",         1300,  y+9, 17, accentColor);
     y += 36;
 
     Storage<Bill>* bills = p->GetMyBills();
@@ -1460,7 +1384,7 @@ bool SFML_Linkage::ShowPatientsPendingAppointments(Storage<Appointment>* appoint
             Color rowCol = (found % 2 == 0) ? Color(255,255,255,5) : Color(0,0,0,0);
             DrawRect(70, y, 1780, 34, rowCol);
             DrawText(to_string(app->GetID()),              80,  y+7, 17, textColor);
-            DrawText("Dr. " + app->GetDoctor()->GetFirstName(), 200, y+7, 17, textColor);
+            DrawText("Dr. " + app->GetDoctor()->GetName(), 200, y+7, 17, textColor);
             DrawText(app->GetDate().GetString(),           700, y+7, 17, textColor);
             DrawText(to_string((int)app->GetDoctor()->GetFee()), 1100, y+7, 17, textColor);
             DrawDivider(y + 34);
@@ -1476,17 +1400,6 @@ bool SFML_Linkage::ShowPatientsPendingAppointments(Storage<Appointment>* appoint
     DrawText("Press any key to continue", 70, 1020, 17, subTextColor);
     window.display();
 
-    bool done = false;
-    while (window.isOpen() && !done)
-    {
-        Event e;
-        while (window.pollEvent(e))
-        {
-            if (e.type == Event::Closed)             window.close();
-            if (e.type == Event::KeyPressed)         done = true;
-            if (e.type == Event::MouseButtonPressed) done = true;
-        }
-    }
     return found > 0;
 }
 
@@ -1823,10 +1736,10 @@ bool SFML_Linkage::ShowWritePrescription(Admin* admin, Doctor* d)
         DrawRect(130, 160, 1660, 60, Color(15,35,60), 1, accentColor);
         DrawText("Enter the Appointment ID for which you want to write a prescription.",
                  150, 178, 17, subTextColor);
+        window.display();
 
         try
         {
-            window.display();
             appId = GetIntInput("Appointment ID:", 680, 280);
             d->ChekAppointmentByID(appId);
             flag = true;
@@ -1843,9 +1756,11 @@ bool SFML_Linkage::ShowWritePrescription(Admin* admin, Doctor* d)
     MyString medicines[10];
     int      medCount     = 0;
     bool     enteringMeds = true;
+    string   currentInput = "";  // current medicine being typed
 
     while (enteringMeds && window.isOpen())
     {
+        // ── Draw full screen every frame ──────
         window.clear(bgColor);
         DrawHeader("Write Prescription", "Step 2 of 3 — Add Medicines");
         ShowDoctorInfoBar(d);
@@ -1854,114 +1769,232 @@ bool SFML_Linkage::ShowWritePrescription(Admin* admin, Doctor* d)
         DrawRect(130, 158, 1660, 8, Color(30,40,60));
         DrawRect(130, 158, (medCount / 10.f) * 1660, 8, accentColor);
 
+        // instruction
         DrawRect(130, 175, 1660, 55, Color(15,35,60), 1, accentColor);
-        DrawText("Add up to 10 medicines. Format: MedicineName Dosage  |  Esc = done",
+        DrawText("Type medicine name then press Enter to add. Click Done when finished.",
                  150, 193, 16, subTextColor);
 
+        // medicines list header
         float listY = 240;
         DrawRect(130, listY, 1660, 36, Color(0,80,120));
         DrawText("Medicines Added (" + to_string(medCount) + "/10):",
                  150, listY+9, 17, accentColor);
         listY += 36;
 
+        // added medicines
         for (int i = 0; i < medCount; i++)
         {
             Color rc = (i%2==0) ? Color(20,35,55) : Color(15,28,45);
-            DrawRect(130, listY, 1660, 38, rc, 1, Color(40,60,90));
+            DrawRect(130, listY, 1560, 38, rc, 1, Color(40,60,90));
             DrawRect(140, listY+7, 26, 24, accentColor);
             DrawText(to_string(i+1), 146, listY+9, 14, Color(10,18,35));
             DrawText(string(medicines[i].GetString()), 178, listY+9, 17, textColor);
+
+            // ── Delete button per medicine ──────
+            Color delCol = IsMouseOver(1660, listY+6, 120, 26)
+                         ? Color(200,50,50) : Color(150,35,35);
+            DrawRect(1663, listY+9, 120, 26, Color(0,0,0,60));
+            DrawRect(1660, listY+6, 120, 26, delCol, 1, errorColor);
+            DrawText("Remove", 1668, listY+10, 13, Color::White);
+
             listY += 40;
         }
 
-        for (int i = medCount; i < 10; i++)
+        // empty slots
+        for (int i = medCount; i < 10 && listY < 760; i++)
         {
             DrawRect(130, listY, 1660, 38, Color(12,20,35), 1, Color(30,40,55));
             DrawText("Slot " + to_string(i+1) + " — empty",
                      178, listY+9, 16, Color(50,60,80));
             listY += 40;
-            if (listY > 880) break;
         }
 
-        float btnY = 960;
+        // ── Input box ────────────────────────
+        float inputY = 820;
+        DrawRect(130, inputY, 1200, 55, Color(30,45,70), 2, accentColor);
+        DrawText(currentInput + "|", 150, inputY+14, 20, textColor);
+        DrawText("Medicine " + to_string(medCount+1) + ":",
+                 130, inputY-26, 18, accentColor);
 
+        // ── Add button ───────────────────────
+        float addBtnX = 1350, addBtnY = inputY;
+        Color addCol = (!currentInput.empty())
+                     ? (IsMouseOver(addBtnX, addBtnY, 200, 55)
+                        ? Color(0,180,120) : Color(0,140,90))
+                     : Color(35,35,45);
+        DrawRect(addBtnX+3, addBtnY+3, 200, 55, Color(0,0,0,60));
+        DrawRect(addBtnX, addBtnY, 200, 55, addCol,
+                 2, !currentInput.empty() ? successColor : Color(60,60,70));
+        DrawText("+ Add", addBtnX+60, addBtnY+16, 18,
+                 !currentInput.empty() ? Color::White : Color(70,70,80));
+
+        // ── Done button ───────────────────────
+        float doneBtnX = 1570, doneBtnY = inputY;
+        Color doneCol;
         if (medCount > 0)
-        {
-            Color dc = IsMouseOver(1320, btnY, 260, 56)
-                     ? Color(0,180,120) : Color(0,140,90);
-            DrawRect(1323, btnY+3, 260, 56, Color(0,0,0,60));
-            DrawRect(1320, btnY, 260, 56, dc, 2, successColor);
-            DrawCenteredText("Done Adding", btnY+18, 20, Color::White);
-        }
+            doneCol = IsMouseOver(doneBtnX, doneBtnY, 220, 55)
+                    ? Color(0,200,150) : Color(0,160,110);
         else
-        {
-            DrawRect(1320, btnY, 260, 56, Color(35,35,45), 1, Color(60,60,70));
-            DrawText("Add at least 1", 1340, btnY+18, 15, Color(70,70,80));
-        }
+            doneCol = Color(35,35,45);
 
-        DrawRect(130, btnY, 760, 56, Color(15,35,60), 1, accentColor);
-        DrawText("Type below  |  Esc = finish", 150, btnY+18, 17, subTextColor);
-        DrawCenteredText("Press Escape or click Done when finished", 1028, 15, subTextColor);
+        DrawRect(doneBtnX+3, doneBtnY+3, 220, 55, Color(0,0,0,60));
+        DrawRect(doneBtnX, doneBtnY, 220, 55, doneCol,
+                 2, medCount > 0 ? successColor : Color(60,60,70));
+        DrawText(medCount > 0 ? "Done >" : "Add 1 first",
+                 doneBtnX+18, doneBtnY+16, 17,
+                 medCount > 0 ? Color::White : Color(70,70,80));
+
+        // hint
+        DrawCenteredText("Enter = add medicine   |   Click Done or press F1 when finished",
+                         894, 15, subTextColor);
+
         window.display();
 
-        if (medCount < 10)
-        {
-            string med = GetTextInput("Medicine " + to_string(medCount+1) + ":",
-                                      150, btnY - 100);
-            if (med.empty())
-            {
-                if (medCount > 0) enteringMeds = false;
-                else ShowError("Please add at least one medicine.");
-            }
-            else
-            {
-                medicines[medCount] = med;
-                medCount++;
-                if (medCount == 10) enteringMeds = false;
-            }
-        }
-
+        // ── Handle events ────────────────────
         Event event;
         while (window.pollEvent(event))
         {
             if (event.type == Event::Closed) window.close();
-            if (event.type == Event::MouseButtonPressed)
-                if (IsMouseOver(1320, btnY, 260, 56) && medCount > 0)
-                    enteringMeds = false;
+
+            // ── Keyboard ─────────────────────
+            if (event.type == Event::TextEntered)
+            {
+                if (event.text.unicode == 8 && !currentInput.empty())
+                    currentInput.pop_back();              // backspace
+                else if (event.text.unicode == 13)        // Enter — add medicine
+                {
+                    if (!currentInput.empty() && medCount < 10)
+                    {
+                        medicines[medCount] = currentInput;
+                        medCount++;
+                        currentInput = "";
+                        if (medCount == 10) enteringMeds = false;
+                    }
+                    else if (currentInput.empty() && medCount > 0)
+                        enteringMeds = false;             // Enter on empty = done
+                }
+                else if (event.text.unicode < 128)
+                    currentInput += static_cast<char>(event.text.unicode);
+            }
+
             if (event.type == Event::KeyPressed)
-                if (event.key.code == Keyboard::Escape && medCount > 0)
+            {
+                // F1 = done
+                if (event.key.code == Keyboard::F1 && medCount > 0)
                     enteringMeds = false;
+
+                // Escape = cancel whole function
+                if (event.key.code == Keyboard::Escape)
+                    return false;
+            }
+
+            // ── Mouse clicks ─────────────────
+            if (event.type == Event::MouseButtonPressed)
+            {
+                // Add button click
+                if (IsMouseOver(addBtnX, addBtnY, 200, 55) &&
+                    !currentInput.empty() && medCount < 10)
+                {
+                    medicines[medCount] = currentInput;
+                    medCount++;
+                    currentInput = "";
+                    if (medCount == 10) enteringMeds = false;
+                }
+
+                // Done button click
+                if (IsMouseOver(doneBtnX, doneBtnY, 220, 55) && medCount > 0)
+                    enteringMeds = false;
+
+                // Remove button click — per row
+                float ry = 276;
+                for (int i = 0; i < medCount; i++)
+                {
+                    if (IsMouseOver(1660, ry+6, 120, 26))
+                    {
+                        // shift medicines left
+                        for (int j = i; j < medCount - 1; j++)
+                            medicines[j] = medicines[j+1];
+                        medicines[medCount-1] = MyString("");
+                        medCount--;
+                        break;
+                    }
+                    ry += 40;
+                }
+            }
         }
     }
 
     if (medCount == 0) return false;
 
     // ── Step 3: Notes ─────────────────────
-    window.clear(bgColor);
-    DrawHeader("Write Prescription", "Step 3 of 3 — Doctor's Notes");
-    ShowDoctorInfoBar(d);
+    string notesInput = "";
+    bool   notesDone  = false;
 
-    DrawRect(130, 158, 1660, 40, Color(0,80,120));
-    DrawText("Medicines prescribed: " + to_string(medCount), 150, 168, 17, accentColor);
-
-    float sumY = 205;
-    for (int i = 0; i < medCount; i++)
+    while (window.isOpen() && !notesDone)
     {
-        DrawRect(130, sumY, 1660, 34,
-                 (i%2==0) ? Color(20,35,55) : Color(15,28,45));
-        DrawRect(140, sumY+5, 22, 22, accentColor);
-        DrawText(to_string(i+1), 145, sumY+7, 13, Color(10,18,35));
-        DrawText(string(medicines[i].GetString()), 173, sumY+7, 17, textColor);
-        sumY += 36;
+        Event event;
+        while (window.pollEvent(event))
+        {
+            if (event.type == Event::Closed) window.close();
+            if (event.type == Event::TextEntered)
+            {
+                if      (event.text.unicode == 8  && !notesInput.empty())
+                    notesInput.pop_back();
+                else if (event.text.unicode == 13)
+                    notesDone = true;
+                else if (event.text.unicode == 27)
+                    notesDone = true;  // skip notes
+                else if (event.text.unicode < 128)
+                    notesInput += static_cast<char>(event.text.unicode);
+            }
+            if (event.type == Event::KeyPressed &&
+                event.key.code == Keyboard::Escape)
+                notesDone = true;
+            if (event.type == Event::MouseButtonPressed)
+            {
+                if (IsMouseOver(1400, 700, 280, 55)) notesDone = true;
+            }
+        }
+
+        window.clear(bgColor);
+        DrawHeader("Write Prescription", "Step 3 of 3 — Doctor's Notes");
+        ShowDoctorInfoBar(d);
+
+        // medicines summary
+        DrawRect(130, 158, 1660, 40, Color(0,80,120));
+        DrawText("Medicines prescribed: " + to_string(medCount),
+                 150, 168, 17, accentColor);
+
+        float sumY = 205;
+        for (int i = 0; i < medCount; i++)
+        {
+            DrawRect(130, sumY, 1660, 34,
+                     (i%2==0) ? Color(20,35,55) : Color(15,28,45));
+            DrawRect(140, sumY+5, 22, 22, accentColor);
+            DrawText(to_string(i+1), 145, sumY+7, 13, Color(10,18,35));
+            DrawText(string(medicines[i].GetString()), 173, sumY+7, 17, textColor);
+            sumY += 36;
+        }
+
+        DrawDivider(sumY + 12);
+        DrawRect(130, sumY+22, 1660, 55, Color(15,35,60), 1, accentColor);
+        DrawText("Enter notes below. Press Enter or click Skip to continue.",
+                 150, sumY+36, 16, subTextColor);
+
+        // notes input
+        DrawText("Doctor's Notes:", 130, sumY+90, 18, accentColor);
+        DrawRect(130, sumY+118, 1400, 55, Color(30,45,70), 2, accentColor);
+        DrawText(notesInput + "|", 150, sumY+132, 20, textColor);
+
+        // skip button
+        Color skipCol = IsMouseOver(1400, 700, 280, 55)
+                      ? buttonHover : buttonColor;
+        DrawButton("Skip / Done", 1400, 700, 280, 55, skipCol);
+
+        window.display();
     }
 
-    DrawDivider(sumY + 12);
-    DrawRect(130, sumY+22, 1660, 55, Color(15,35,60), 1, accentColor);
-    DrawText("Enter clinical notes, dosage instructions, or special advice.",
-             150, sumY+36, 16, subTextColor);
-    window.display();
-
-    MyString notes = GetTextInput("Doctor's Notes (optional):", 130, sumY + 90);
+    MyString notes = notesInput;
 
     // ── Step 4: Review & Confirm ──────────
     bool reviewing = true;
@@ -2004,10 +2037,10 @@ bool SFML_Linkage::ShowWritePrescription(Admin* admin, Doctor* d)
         DrawText("NOTES", cX+24, cY+9, 17, warningColor);
         cY += 36;
         DrawRect(cX, cY, cW, 50, Color(15,28,45));
-        if (notes.GetSize() > 0)
-            DrawText(string(notes.GetString()), cX+24, cY+12, 18, textColor);
-        else
-            DrawText("No notes added.", cX+24, cY+12, 18, subTextColor);
+        DrawText(notes.GetSize() > 0
+                 ? string(notes.GetString()) : "No notes added.",
+                 cX+24, cY+12, 18,
+                 notes.GetSize() > 0 ? textColor : subTextColor);
         cY += 60;
 
         float btnY = cY + 24;
@@ -2022,6 +2055,7 @@ bool SFML_Linkage::ShowWritePrescription(Admin* admin, Doctor* d)
         DrawButton("Edit Medicines",     500, btnY, 280, 62, editCol);
         DrawButton("Cancel",             100, btnY, 220, 62, cancCol);
         DrawCenteredText("Y = Save   N = Cancel", btnY + 78, 16, subTextColor);
+
         window.display();
 
         Event event;
@@ -2035,7 +2069,7 @@ bool SFML_Linkage::ShowWritePrescription(Admin* admin, Doctor* d)
                     admin->SavePrescription(d, appId, medicines, medCount, notes);
                     ShowSuccess("Prescription saved for Appointment ID: " +
                                 to_string(appId));
-                    reviewing = false;
+                    return true;
                 }
                 if (event.key.code == Keyboard::N ||
                     event.key.code == Keyboard::Escape)
@@ -2048,7 +2082,7 @@ bool SFML_Linkage::ShowWritePrescription(Admin* admin, Doctor* d)
                     admin->SavePrescription(d, appId, medicines, medCount, notes);
                     ShowSuccess("Prescription saved for Appointment ID: " +
                                 to_string(appId));
-                    reviewing = false;
+                    return true;
                 }
                 else if (IsMouseOver(500, btnY, 280, 62))
                 { ShowWritePrescription(admin, d); return false; }
@@ -2057,7 +2091,7 @@ bool SFML_Linkage::ShowWritePrescription(Admin* admin, Doctor* d)
             }
         }
     }
-    return true;
+    return false;
 }
 
 // ─────────────────────────────────────────────
@@ -2160,6 +2194,21 @@ bool SFML_Linkage::ShowDoctorsBySpecialization(Storage<Doctor>& doctors,const My
     return true;
 }
 
+// ─────────────────────────────────────────────
+//  SHOW DOCTOR SUMMARY
+// ─────────────────────────────────────────────
+
+void SFML_Linkage::ShowDoctorSummaryBox(Doctor* doctor)
+{
+    DrawRect(130, 160, 780, 90, panelColor, 1, accentColor);
+    DrawText("Doctor:",         150, 170, 16, subTextColor);
+    DrawText("Dr. " + doctor->GetName(), 150, 192, 22, textColor);
+    DrawText(doctor->GetSpecialization(), 150, 220, 18, accentColor);
+
+    DrawRect(930, 160, 860, 90, panelColor, 1, accentColor);
+    DrawText("Consultation Fee:", 950, 170, 16, subTextColor);
+    DrawText("PKR " + to_string((int)doctor->GetFee()), 950, 196, 28, successColor);
+}
 // ─────────────────────────────────────────────
 //  ADMIN MENU
 // ─────────────────────────────────────────────

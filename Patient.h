@@ -33,7 +33,7 @@ public:
     void Display() const override;
     void SetBalance(const float&);
     bool Bookappointment(Appointment*);
-    bool CancelAppointment(const int& Aid);
+    bool CancelAppointment(const int& Aid);//the return type will determine weather to refund fee or not
     bool CheckPendingAppointments() const;
     void RemoveBill(const int& Bid);
     void AddBill(Bill*&);

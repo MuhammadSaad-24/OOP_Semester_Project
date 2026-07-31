@@ -51,8 +51,7 @@ ostream& operator<<(ostream& out,const Appointment& appointment)
 
 void Appointment::CancelAppointment()
 {
-    doctor->CancelAppointment(ID);
-    patient->CancelAppointment(ID);    
+    AppointmentStatus = "Cancelled";
 }
 
 bool Appointment::CompareDID(Doctor* obj)
@@ -110,6 +109,10 @@ int Appointment::GetID() const
     return ID;
 }
 
+void Appointment::RefundFee() const
+{
+    *patient += doctor->GetFee();
+}
 Appointment::~Appointment()
 {
     doctor = nullptr;

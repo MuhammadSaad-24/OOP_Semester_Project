@@ -40,6 +40,7 @@ public:
     bool operator==(const Appointment& other) const;
     friend bool operator==(const int& other,const Appointment& o);
     bool operator==(const int& other) const;
+    void RefundFee() const;
     bool CompareDID(Doctor* object);
     bool ComparePID(Patient* object);
     ~Appointment();

@@ -29,22 +29,24 @@ void Patient::SetBalance(const float& newbalance)
 }
 bool Patient::CancelAppointment(const int& Aid)
 {
+    bool flag = false;
+
     int Aindex = appointment.GetIndex(Aid);
 
     Appointment* app = appointment[Aindex];
     
+    app->CancelAppointment();
+    
     for(int i = 0;i < bills;i++)
     {
-        if(bills[i]->GetAppointment() == app)
+        if(bills[i]->GetAppointment() == app && !Validator::ValidateToLowerString("unpaid",bills[i]->GetPaymentStatus()))
         {
-            bills.ShiftData(i);
+            app->RefundFee();
+            flag = true;
         }
     }
 
-    app->CancelAppointment();
-
-    appointment.ShiftData(Aindex);
-    return 1;
+    return flag;
 }
 bool Patient::CheckPendingAppointments() const
 {
@@ -52,7 +54,7 @@ bool Patient::CheckPendingAppointments() const
 
     for (int i = 0; i < appointment; i++)
     {
-        if (Validator::ValidateToLowerString("pending",appointment[i]->GetAppointmentStatus().GetString()))
+        if (Validator::ValidateToLowerString("pending",appointment[i]->GetAppointmentStatus()))
         {
             appointment[i]->DisplayAppointment();
             flag = 1;

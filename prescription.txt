@@ -1,3 +1,5 @@
-3,9,1,1,20/07/02026,Amoxal 250mg;Paracetamol 10 mg,Take After Meal
-1,4,4,1,15/07/02026,Amoxal 250mg;Paracetamol 10mg,Take After Dinner
-2,4,3,1,15/07/02026,Amoxal 500mg;Azomax 500mg;Myteka 10mg,Take After Dinner for 5 days
+4,10,1,1,31/07/2026,Amoxal 250mg;Paracetamol 10mg,Take for 5 days
+5,17,1,1,31/07/2026,Amoxal,Take after meals
+3,9,1,1,20/07/2026,Amoxal 250mg;Paracetamol 10 mg,Take After Meal
+1,4,4,1,15/07/2026,Amoxal 250mg;Paracetamol 10mg,Take After Dinner
+2,4,3,1,15/07/2026,Amoxal 500mg;Azomax 500mg;Myteka 10mg,Take After Dinner for 5 days
